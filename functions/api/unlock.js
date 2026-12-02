@@ -1,6 +1,7 @@
 import {
   clearTries,
   hexToBytes,
+  iterationsTooHigh,
   json,
   noteBadTry,
   passcodeRecordOk,
@@ -36,6 +37,10 @@ export async function onRequest(context) {
     record = raw ? JSON.parse(raw) : null;
   } catch {
     record = null;
+  }
+
+  if (record && iterationsTooHigh(record.iterations)) {
+    return json({ error: "stored passcode hash uses more than 100000 PBKDF2 iterations" }, 400);
   }
 
   const storedOk = passcodeRecordOk(record);
