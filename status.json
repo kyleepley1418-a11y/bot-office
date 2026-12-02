@@ -1,0 +1,149 @@
+{
+  "updated": "2026-12-01T21:00:00-06:00",
+  "bots": {
+    "Glad Scientist": {
+      "status": "working",
+      "note": "Sending the morning briefing."
+    },
+    "Household Admin": {
+      "status": "idle",
+      "note": ""
+    },
+    "Chief Of Projects": {
+      "status": "idle",
+      "note": ""
+    },
+    "Project Acceleration": {
+      "status": "idle",
+      "note": ""
+    },
+    "Home Project Manager": {
+      "status": "idle",
+      "note": ""
+    },
+    "Usage Admin": {
+      "status": "idle",
+      "note": ""
+    },
+    "BrainStorm Bot": {
+      "status": "idle",
+      "note": ""
+    },
+    "Finance Admin": {
+      "status": "needs_kyle",
+      "note": "A budget choice is waiting on you."
+    },
+    "PayBot": {
+      "status": "idle",
+      "note": ""
+    },
+    "Side Hustle": {
+      "status": "idle",
+      "note": ""
+    },
+    "YouTube Channel": {
+      "status": "idle",
+      "note": ""
+    },
+    "Food Admin": {
+      "status": "idle",
+      "note": ""
+    },
+    "Pantry": {
+      "status": "idle",
+      "note": ""
+    },
+    "Chef": {
+      "status": "idle",
+      "note": ""
+    },
+    "AI Systems Lead Engineer": {
+      "status": "idle",
+      "note": ""
+    },
+    "Smart Shopper": {
+      "status": "idle",
+      "note": ""
+    },
+    "Groceries": {
+      "status": "idle",
+      "note": ""
+    },
+    "Health Admin": {
+      "status": "idle",
+      "note": ""
+    },
+    "Therapist": {
+      "status": "idle",
+      "note": ""
+    },
+    "My Walk with God": {
+      "status": "idle",
+      "note": ""
+    },
+    "Chief Of Edu.": {
+      "status": "idle",
+      "note": ""
+    },
+    "Teacher Bot": {
+      "status": "idle",
+      "note": ""
+    },
+    "Career Admin": {
+      "status": "idle",
+      "note": ""
+    },
+    "Career Research Engineer": {
+      "status": "idle",
+      "note": ""
+    },
+    "Research Admin": {
+      "status": "idle",
+      "note": ""
+    },
+    "Work Assistant": {
+      "status": "idle",
+      "note": ""
+    },
+    "Calendar Admin": {
+      "status": "idle",
+      "note": ""
+    },
+    "Travel": {
+      "status": "idle",
+      "note": ""
+    },
+    "Weather": {
+      "status": "idle",
+      "note": ""
+    },
+    "AutoBot": {
+      "status": "idle",
+      "note": ""
+    },
+    "Tasks": {
+      "status": "idle",
+      "note": ""
+    },
+    "Gaming Admin": {
+      "status": "idle",
+      "note": ""
+    },
+    "GTA 6": {
+      "status": "idle",
+      "note": ""
+    },
+    "Joke Vault": {
+      "status": "paused",
+      "note": "On a break. Punchlines resume later."
+    },
+    "Grunt Work": {
+      "status": "idle",
+      "note": ""
+    },
+    "GroupMe Files": {
+      "status": "idle",
+      "note": ""
+    }
+  }
+}

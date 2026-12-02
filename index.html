@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="Bot Office: a 3D view of the assistant team, who is working, and who needs Kyle.">
+  <meta name="theme-color" content="#D4A017">
+  <meta name="color-scheme" content="light">
+  <meta name="referrer" content="no-referrer">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Bot Office">
+  <title>Bot Office</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="css/office.css">
+</head>
+<body>
+  <div id="scene"></div>
+
+  <header id="topbar" class="hud">
+    <div class="brand">
+      <h1>Bot Office</h1>
+      <p class="meta" id="clock">Chicago time</p>
+      <p class="meta">Last updated <time id="updated">…</time></p>
+    </div>
+    <button id="needs-btn" type="button" aria-expanded="false" aria-controls="needs-panel">
+      <span class="count" id="needs-count">0</span>
+      <span id="needs-label">need you</span>
+    </button>
+  </header>
+
+  <nav id="teams" class="hud" aria-label="Teams"></nav>
+
+  <div id="dock" class="hud">
+    <button id="reset" type="button">Reset view</button>
+    <button id="quality" type="button" aria-pressed="false">Full detail</button>
+    <button id="refresh" type="button">Refresh</button>
+    <select id="theme" aria-label="Theme">
+      <option value="auto">Theme: Auto</option>
+      <option value="on">Theme: Christmas</option>
+      <option value="off">Theme: Off</option>
+    </select>
+    <button id="help" type="button" aria-expanded="false" aria-controls="help-pop">Help</button>
+  </div>
+
+  <div id="help-pop" hidden>
+    Drag to look around. Pinch or scroll to zoom. Two fingers, or the right mouse button, slides the view.
+    Green desk light means working, yellow means idle, red means they need you, and gray means paused.
+    Red bots walk the floor with a ! so you can spot them. Tap a bot for their card.
+  </div>
+
+  <section id="needs-panel" hidden>
+    <h2>Needs Kyle</h2>
+    <ul id="needs-list"></ul>
+    <p id="needs-empty" hidden>All quiet. Nobody is waving you over.</p>
+  </section>
+
+  <article id="card" hidden role="dialog" aria-modal="true" aria-labelledby="card-name">
+    <img id="card-avatar" alt="">
+    <div>
+      <h2 id="card-name"></h2>
+      <p id="card-title"></p>
+      <p><span class="team-pill" id="card-team"></span> <span class="status-pill" id="card-status"></span></p>
+      <p id="card-role"></p>
+      <p class="note" id="card-note"></p>
+    </div>
+    <button id="card-close" type="button" aria-label="Close">×</button>
+  </article>
+
+  <div id="motto-banner" hidden role="status">
+    <strong>Bot teams are the future, we are the future</strong>
+  </div>
+  <div id="toast" hidden role="status"></div>
+
+  <div id="loader"><p>Opening the office…</p></div>
+  <div id="fatal" hidden><p id="fatal-text"></p></div>
+
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"
+    }
+  }
+  </script>
+  <script type="module" src="js/office.js"></script>
+</body>
+</html>
