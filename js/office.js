@@ -57,7 +57,54 @@ const state = {
   period: "Day",
   updated: null,
   statusError: false,
+  walking: true,
 };
+
+// PLACEHOLDER MAP — replace each value with the real Grok Bot agent id when Kyle sends them.
+const AGENT_IDS = {
+  "Glad Scientist": "PLACEHOLDER",
+  "Household Admin": "PLACEHOLDER",
+  "Chief Of Projects": "PLACEHOLDER",
+  "Project Acceleration": "PLACEHOLDER",
+  "Home Project Manager": "PLACEHOLDER",
+  "Usage Admin": "PLACEHOLDER",
+  "BrainStorm Bot": "PLACEHOLDER",
+  "Finance Admin": "PLACEHOLDER",
+  "PayBot": "PLACEHOLDER",
+  "Side Hustle": "PLACEHOLDER",
+  "YouTube Channel": "PLACEHOLDER",
+  "Food Admin": "PLACEHOLDER",
+  "Pantry": "PLACEHOLDER",
+  "Chef": "PLACEHOLDER",
+  "AI Systems Lead Engineer": "PLACEHOLDER",
+  "Smart Shopper": "PLACEHOLDER",
+  "Groceries": "PLACEHOLDER",
+  "Health Admin": "PLACEHOLDER",
+  "Therapist": "PLACEHOLDER",
+  "My Walk with God": "PLACEHOLDER",
+  "Chief Of Edu.": "PLACEHOLDER",
+  "Teacher Bot": "PLACEHOLDER",
+  "Career Admin": "PLACEHOLDER",
+  "Career Research Engineer": "PLACEHOLDER",
+  "Research Admin": "PLACEHOLDER",
+  "Work Assistant": "PLACEHOLDER",
+  "Calendar Admin": "PLACEHOLDER",
+  "Travel": "PLACEHOLDER",
+  "Weather": "PLACEHOLDER",
+  "AutoBot": "PLACEHOLDER",
+  "Tasks": "PLACEHOLDER",
+  "Gaming Admin": "PLACEHOLDER",
+  "GTA 6": "PLACEHOLDER",
+  "Joke Vault": "PLACEHOLDER",
+  "Grunt Work": "PLACEHOLDER",
+  "GroupMe Files": "PLACEHOLDER",
+};
+
+const player = { x: 0, z: 21.4, yaw: 0, pitch: 0 };
+const keysDown = new Set();
+const hold = { f: 0, b: 0, l: 0, r: 0, sl: 0, sr: 0 };
+const colliders = [];
+let roof = null;
 
 const bots = [];
 const botByName = new Map();
@@ -144,10 +191,7 @@ async function init() {
     applyStatus(await loadStatus());
     bindUi();
     resize();
-    const home = homePose();
-    camera.position.copy(home.pos);
-    controls.target.copy(home.target);
-    syncControls();
+    applyViewMode();
     maybeSky(performance.now(), true);
     document.getElementById("loader").hidden = true;
     document.documentElement.dataset.ready = "1";
@@ -251,20 +295,14 @@ function build(roster) {
     floor.rotation.x = -Math.PI / 2;
     floor.position.set(room.x, 0.145, room.z);
     scene.add(floor);
-    addSign(
-      room.x,
-      0.95,
-      room.z - ROOM_D / 2 + 1.35,
-      room.team || "Break room",
-      room.team ? TEAMS[room.team] : 0x8d6e63,
-      3.8,
-      0.82
-    );
+    addRoomSign(room);
   }
 
   addWalls(shell);
   addWindows();
   addFacade();
+  addCeiling();
+  addOutdoor(shell);
 
   const byTeam = new Map();
   for (const bot of roster) {
@@ -346,40 +384,56 @@ function connect(a, b) {
 }
 
 function addWalls(shell) {
-  const t = 0.16;
-  const extH = 2.2;
-  const extY = FLOOR_Y + extH / 2;
-  const ext = 0xe7d5bc;
-  addBox(shell, 48, extH, t, 0, extY, 18, ext);
-  addBox(shell, 48, extH, t, 0, extY, -18, ext);
-  addBox(shell, t, extH, 36 - t, 24, extY, 0, ext);
-  addBox(shell, t, extH, 36 - t, -24, extY, 0, ext);
-  addBox(shell, 48.2, 0.08, 0.2, 0, FLOOR_Y + extH + 0.02, 18, 0xcdb892);
-  addBox(shell, 48.2, 0.08, 0.2, 0, FLOOR_Y + extH + 0.02, -18, 0xcdb892);
+  const t = 0.18;
+  const wallH = 2.85;
+  const wallY = FLOOR_Y + wallH / 2;
+  const ext = 0xe4d2b4;
+  const door = 1.7;
+  for (const [a, b] of intervals(-24, 24, [0], door)) {
+    const len = b - a;
+    const x = (a + b) / 2;
+    addSolid(shell, len, wallH, t, x, wallY, 18, ext);
+  }
+  addSolid(shell, 48, wallH, t, 0, wallY, -18, ext);
+  addSolid(shell, t, wallH, 36 - t, 24, wallY, 0, ext);
+  addSolid(shell, t, wallH, 36 - t, -24, wallY, 0, ext);
+  addDoorTrim(shell, 0, 18, 0, door);
 
-  const gap = 1.8;
-  const ih = 0.5;
-  const iy = FLOOR_Y + ih / 2;
-  const interior = 0xf6efe4;
-  const cap = 0xc4a574;
-  const verticalGaps = [-12, 0, 12];
-  const horizontalGaps = [-16, 0, 16];
+  const gap = 1.7;
+  const interior = 0xf4ecdf;
+  const headerH = 0.7;
+  const headerY = FLOOR_Y + wallH - headerH / 2;
+  const bodyH = wallH - headerH;
+  const bodyY = FLOOR_Y + bodyH / 2;
   for (const x of [-8, 8]) {
-    for (const [a, b] of intervals(-18, 18, verticalGaps, gap)) {
+    for (const [a, b] of intervals(-18, 18, [-12, 0, 12], gap)) {
       const len = b - a;
       const z = (a + b) / 2;
-      addBox(shell, t, ih, len, x, iy, z, interior);
-      addBox(shell, t + 0.04, 0.06, len, x, FLOOR_Y + ih + 0.03, z, cap);
+      addSolid(shell, t, bodyH, len, x, bodyY, z, interior);
     }
+    addBox(shell, t, headerH, 36, x, headerY, 0, interior);
+    for (const z of [-12, 0, 12]) addDoorTrim(shell, x, z, Math.PI / 2, gap);
   }
   for (const z of [-6, 6]) {
-    for (const [a, b] of intervals(-24, 24, horizontalGaps, gap)) {
+    for (const [a, b] of intervals(-24, 24, [-16, 0, 16], gap)) {
       const len = b - a;
       const x = (a + b) / 2;
-      addBox(shell, len, ih, t, x, iy, z, interior);
-      addBox(shell, len, 0.06, t + 0.04, x, FLOOR_Y + ih + 0.03, z, cap);
+      addSolid(shell, len, bodyH, t, x, bodyY, z, interior);
     }
+    addBox(shell, 48, headerH, t, 0, headerY, z, interior);
+    for (const x of [-16, 0, 16]) addDoorTrim(shell, x, z, 0, gap);
   }
+}
+
+function addDoorTrim(shell, x, z, rotY, width) {
+  const wood = 0x8d6a45;
+  const h = 2.15;
+  const y = FLOOR_Y + h / 2;
+  const right = rotY === 0 ? { x: 1, z: 0 } : { x: 0, z: 1 };
+  const jamb = 0.08;
+  addBox(shell, jamb, h, 0.12, x - right.x * (width / 2), y, z - right.z * (width / 2), wood);
+  addBox(shell, jamb, h, 0.12, x + right.x * (width / 2), y, z + right.z * (width / 2), wood);
+  addBox(shell, rotY === 0 ? width : 0.12, 0.1, rotY === 0 ? 0.12 : width, x, FLOOR_Y + h, z, wood);
 }
 
 function intervals(start, end, gaps, width) {
@@ -397,15 +451,15 @@ function intervals(start, end, gaps, width) {
 function addWindows() {
   const specs = [];
   for (const x of [-15, -5, 5, 15]) {
-    specs.push([x, 1.22, 18.1, 0]);
-    specs.push([x, 1.22, -18.1, Math.PI]);
+    specs.push([x, 1.55, 18.12, 0]);
+    specs.push([x, 1.55, -18.12, Math.PI]);
   }
   for (const z of [-12, 0, 12]) {
-    specs.push([24.1, 1.22, z, Math.PI / 2]);
-    specs.push([-24.1, 1.22, z, -Math.PI / 2]);
+    specs.push([24.12, 1.55, z, Math.PI / 2]);
+    specs.push([-24.12, 1.55, z, -Math.PI / 2]);
   }
   const shell = [];
-  for (const [x, y, z, rot] of specs) addWindow(shell, x, y, z, rot, 1.7, 0.82);
+  for (const [x, y, z, rot] of specs) addWindow(shell, x, y, z, rot, 1.8, 1.15);
   if (shell.length) {
     const merged = mergeGeometries(shell, false);
     scene.add(new THREE.Mesh(merged, new THREE.MeshLambertMaterial({ vertexColors: true })));
@@ -431,17 +485,76 @@ function addWindow(shell, x, y, z, rotY, w, h) {
 }
 
 function addFacade() {
-  const title = makeSignMesh("BOT OFFICE", "#2c2416", "#fff6e8", 5.2, 0.7);
-  title.position.set(0, 1.85, 18.45);
-  title.rotation.x = -0.95;
+  const title = makeSignMesh("BOT OFFICE", "#2c2416", "#fff6e8", 3.4, 0.55);
+  title.position.set(0, 2.45, 18.28);
   scene.add(title);
 
-  mottoMesh = makeSignMesh("Motto", "#2c2416", "#f4d36a", 3.1, 0.95);
-  mottoMesh.position.set(0, 1.05, 18.55);
-  mottoMesh.rotation.x = -1.05;
+  mottoMesh = makeSignMesh("Motto", "#2c2416", "#f4d36a", 2.2, 0.7);
+  mottoMesh.position.set(3.6, 1.55, 6.28);
   mottoMesh.userData.pick = { type: "motto" };
   scene.add(mottoMesh);
   pickables.push(mottoMesh);
+}
+
+function addRoomSign(room) {
+  const mesh = makeSignMesh(
+    room.team || "Break room",
+    cssHex(room.team ? TEAMS[room.team] : 0x8d6e63),
+    inkOn(room.team ? TEAMS[room.team] : 0x8d6e63),
+    2.4,
+    0.42
+  );
+  mesh.position.set(room.x - 3.4, 1.7, room.z - ROOM_D / 2 + 0.32);
+  scene.add(mesh);
+}
+
+function addCeiling() {
+  roof = new THREE.Mesh(
+    new THREE.PlaneGeometry(48.2, 36.2),
+    new THREE.MeshLambertMaterial({ color: 0x4a433c, side: THREE.FrontSide })
+  );
+  roof.rotation.x = -Math.PI / 2;
+  roof.position.y = 2.78;
+  scene.add(roof);
+}
+
+function addOutdoor(shell) {
+  addBox(shell, 54, 0.06, 8, 0, 0.04, 22, 0xc5bfb6);
+  addBox(shell, 40, 0.05, 18, 0, 0.03, 33, 0x3c424a);
+  for (let i = -2; i <= 2; i += 1) {
+    addBox(shell, 0.08, 0.01, 4.2, i * 3.2, 0.07, 31, 0xe7e2d4);
+  }
+  const cars = [
+    [-14, 30, 0xc0392b],
+    [14, 30, 0x2471a3],
+    [-14, 37, 0x7d3c98],
+    [14, 37, 0xd4a017],
+  ];
+  for (const [x, z, color] of cars) {
+    addSolid(shell, 1.7, 0.55, 3.4, x, 0.45, z, color);
+    addBox(shell, 1.3, 0.4, 1.5, x, 0.85, z + 0.2, 0xd5e7ef);
+  }
+  const trunkGeo = new THREE.CylinderGeometry(0.12, 0.16, 0.7, 5);
+  const leafGeo = new THREE.ConeGeometry(0.7, 1.5, 6);
+  const trunks = new THREE.InstancedMesh(trunkGeo, new THREE.MeshLambertMaterial({ color: 0x6b4423 }), 10);
+  const leaves = new THREE.InstancedMesh(leafGeo, new THREE.MeshLambertMaterial({ color: 0x2f7d45 }), 10);
+  const spots = [
+    [-20, 26], [20, 26], [-22, 40], [22, 40], [-8, 42], [8, 42], [-28, 14], [28, 14], [-28, -8], [28, -8],
+  ];
+  spots.forEach(([x, z], i) => {
+    dummy.position.set(x, 0.45, z);
+    dummy.rotation.set(0, 0, 0);
+    dummy.scale.set(1, 1, 1);
+    dummy.updateMatrix();
+    trunks.setMatrixAt(i, dummy.matrix);
+    dummy.position.set(x, 1.45, z);
+    dummy.updateMatrix();
+    leaves.setMatrixAt(i, dummy.matrix);
+    addCollider(x, z, 0.7, 0.7);
+  });
+  trunks.instanceMatrix.needsUpdate = true;
+  leaves.instanceMatrix.needsUpdate = true;
+  scene.add(trunks, leaves);
 }
 
 function addDesk(shell, x, z, scale, color) {
@@ -463,6 +576,7 @@ function addDesk(shell, x, z, scale, color) {
   const my = topY + 0.22;
   const mz = z - topD * 0.22;
   addBox(shell, 0.46 * scale, 0.3 * scale, 0.05, x, my, mz, 0x2c333a);
+  addCollider(x, z, topW + 0.15, topD + 0.15);
   return { x, y: my, z: mz + 0.045, w: 0.36 * scale, h: 0.22 * scale };
 }
 
@@ -489,6 +603,8 @@ function addBreakRoom(shell, room) {
   addBox(shell, 1.55, 0.42, 0.12, ux, FLOOR_Y + 0.64, uz + 0.22, 0x7a4c3e);
   addBox(shell, 0.12, 0.32, 0.55, ux - 0.74, FLOOR_Y + 0.48, uz, 0x7a4c3e);
   addBox(shell, 0.12, 0.32, 0.55, ux + 0.74, FLOOR_Y + 0.48, uz, 0x7a4c3e);
+  addCollider(cx, cz, 1.25, 0.6);
+  addCollider(ux, uz, 1.7, 0.7);
 }
 
 function createBot(meta, room, x, z, screenInfo) {
@@ -712,13 +828,13 @@ function buildChristmas(br) {
   for (const line of lines) {
     if (line.axis === "z") {
       for (let z = line.z0 + 1; z < line.z1; z += 1.5) {
-        lights.push([line.x, FLOOR_Y + 0.78, z]);
-        garland.push([line.x, FLOOR_Y + 0.62, z]);
+        lights.push([line.x, 2.45, z]);
+        garland.push([line.x, 2.28, z]);
       }
     } else {
       for (let x = line.x0 + 1; x < line.x1; x += 1.5) {
-        lights.push([x, FLOOR_Y + 0.78, line.z]);
-        garland.push([x, FLOOR_Y + 0.62, line.z]);
+        lights.push([x, 2.45, line.z]);
+        garland.push([x, 2.28, line.z]);
       }
     }
   }
@@ -976,9 +1092,6 @@ async function loadRoster() {
   return data;
 }
 
-// Live statuses come from a public read-only feed; ../status.json is the fallback.
-const STATUS_FEED = "https://textdb.dev/api/data/BEF4A91435CA44BD3196D5E226AA7F5E00A84C51E8D1A071D1BE98C155CE5990";
-
 async function fetchStatus(url) {
   const u = new URL(url, import.meta.url);
   u.searchParams.set("t", String(Date.now()));
@@ -990,12 +1103,14 @@ async function fetchStatus(url) {
 }
 
 async function loadStatus() {
-  for (const url of [STATUS_FEED, "../status.json"]) {
+  for (const url of ["/api/status", "../status.json"]) {
     try {
       const data = await fetchStatus(url);
       state.statusError = false;
       return data;
-    } catch {}
+    } catch {
+      /* try the next source */
+    }
   }
   state.statusError = true;
   return { updated: null, bots: {} };
@@ -1006,9 +1121,11 @@ function applyStatus(data) {
   for (const bot of bots) {
     const row = data.bots[bot.name];
     const next = normalizeStatus(row && row.status);
-    const note = row && typeof row.note === "string" ? row.note.slice(0, 280) : "";
+    const note = row && typeof row.note === "string" ? row.note.slice(0, 120) : "";
+    const question = row && typeof row.question === "string" ? row.question.slice(0, 600) : "";
     const prev = bot.status;
     bot.note = note;
+    bot.question = question;
     bot.status = next;
     paintVisual(bot);
     if (prev === next) continue;
@@ -1074,7 +1191,10 @@ function tick(now) {
   const time = now / 1000;
   skyPhase = time;
   maybeSky(now, false);
-  if (flight.active) stepFlight(dt);
+  if (state.walking) {
+    updatePlayer(dt);
+    placeWalkCamera();
+  } else if (flight.active) stepFlight(dt);
   else controls.update();
 
   for (const bot of bots) updateBot(bot, dt, time);
@@ -1485,13 +1605,35 @@ function beginFlight(pos, target, track) {
 function focusBot(name, open) {
   const bot = botByName.get(name);
   if (!bot) return;
-  const target = new THREE.Vector3(bot.rig.position.x, 1.05, bot.rig.position.z);
-  const pos = new THREE.Vector3(target.x + 2.2, 4.4, target.z + 4.4);
-  beginFlight(pos, target, name);
+  if (state.walking) standNear(bot);
+  else {
+    const target = new THREE.Vector3(bot.rig.position.x, 1.05, bot.rig.position.z);
+    const pos = new THREE.Vector3(target.x + 2.2, 4.4, target.z + 4.4);
+    beginFlight(pos, target, name);
+  }
   if (open) openCard(name);
 }
 
 function focusRoom(room) {
+  if (state.walking) {
+    const spots = [
+      [room.x, room.z],
+      [room.x, room.z + 2.2],
+      [room.x, room.z - 2.2],
+      [room.x + 2.2, room.z],
+      [room.x - 2.2, room.z],
+    ];
+    for (const [x, z] of spots) {
+      if (!blocked(x, z)) {
+        player.x = x;
+        player.z = z;
+        player.yaw = 0;
+        player.pitch = 0;
+        return;
+      }
+    }
+    return;
+  }
   const pose = poseFor(new THREE.Vector3(room.x, 0.6, room.z), ROOM_W + 2, ROOM_D + 2, 0.95);
   beginFlight(pose.pos, pose.target, null);
 }
@@ -1521,7 +1663,7 @@ function syncControls() {
 function resize() {
   const w = window.innerWidth;
   const h = Math.max(1, window.innerHeight);
-  camera.fov = w < 760 ? 52 : 42;
+  camera.fov = state.walking ? (w < 760 ? 74 : 68) : (w < 760 ? 52 : 42);
   camera.aspect = w / h;
   camera.updateProjectionMatrix();
   renderer.setPixelRatio(pixelRatio());
@@ -1537,8 +1679,44 @@ function bindUi() {
   paintQuality(qualityBtn);
 
   document.getElementById("reset").addEventListener("click", () => {
+    if (state.walking) {
+      player.x = 0;
+      player.z = 21.4;
+      player.yaw = 0;
+      player.pitch = 0;
+      return;
+    }
     const home = homePose();
     beginFlight(home.pos, home.target, null);
+  });
+  document.getElementById("view-mode").addEventListener("click", () => {
+    state.walking = !state.walking;
+    applyViewMode();
+  });
+  for (const button of document.querySelectorAll("#walk-pad button")) {
+    const key = button.dataset.hold;
+    const press = (value, event) => {
+      hold[key] = value;
+      event.preventDefault();
+    };
+    button.addEventListener("pointerdown", (event) => {
+      press(1, event);
+      button.setPointerCapture(event.pointerId);
+    });
+    button.addEventListener("pointerup", (event) => press(0, event));
+    button.addEventListener("pointercancel", (event) => press(0, event));
+  }
+  window.addEventListener("keydown", (event) => {
+    if (event.target.closest("input, textarea, select")) return;
+    keysDown.add(event.key.toLowerCase());
+    if (event.key.startsWith("Arrow")) event.preventDefault();
+  });
+  window.addEventListener("keyup", (event) => {
+    keysDown.delete(event.key.toLowerCase());
+  });
+  window.addEventListener("blur", () => {
+    keysDown.clear();
+    hold.f = hold.b = hold.l = hold.r = hold.sl = hold.sr = 0;
   });
   qualityBtn.addEventListener("click", () => {
     state.lite = !state.lite;
@@ -1594,7 +1772,18 @@ function bindUi() {
 
   canvas.addEventListener("pointerdown", (event) => {
     if (event.pointerType === "mouse" && event.button !== 0) return;
-    canvas._down = { x: event.clientX, y: event.clientY, id: event.pointerId, t: performance.now() };
+    canvas._down = { x: event.clientX, y: event.clientY, id: event.pointerId, t: performance.now(), moved: 0 };
+  });
+  canvas.addEventListener("pointermove", (event) => {
+    const down = canvas._down;
+    if (!down || down.id !== event.pointerId || !state.walking) return;
+    const dx = event.clientX - down.x;
+    const dy = event.clientY - down.y;
+    down.x = event.clientX;
+    down.y = event.clientY;
+    down.moved += Math.abs(dx) + Math.abs(dy);
+    player.yaw -= dx * 0.0045;
+    player.pitch = THREE.MathUtils.clamp(player.pitch - dy * 0.0035, -1.05, 1.05);
   });
   canvas.addEventListener("pointerup", (event) => {
     const down = canvas._down;
@@ -1602,7 +1791,7 @@ function bindUi() {
     if (!down || down.id !== event.pointerId) return;
     const dx = event.clientX - down.x;
     const dy = event.clientY - down.y;
-    if (dx * dx + dy * dy > 121 || performance.now() - down.t > 700) return;
+    if ((down.moved || 0) > 12 || dx * dx + dy * dy > 121 || performance.now() - down.t > 700) return;
     const hit = pick(event.clientX, event.clientY);
     if (!hit) {
       closeCard();
@@ -1687,6 +1876,20 @@ function fillCard(name) {
   status.className = `status-pill status-${bot.status}`;
   document.getElementById("card-role").textContent = bot.role || "";
   document.getElementById("card-note").textContent = bot.note || "No note";
+  const question = document.getElementById("card-question");
+  if (bot.status === "needs_kyle" && bot.question) {
+    question.hidden = false;
+    question.textContent = bot.question;
+  } else {
+    question.hidden = true;
+    question.textContent = "";
+  }
+  const reply = document.getElementById("card-reply");
+  const mapped = AGENT_IDS[bot.name];
+  const fromRoster = bot.id && bot.id !== "PLACEHOLDER" ? bot.id : "";
+  const agentId = mapped && mapped !== "PLACEHOLDER" ? mapped : fromRoster || "PLACEHOLDER";
+  reply.href = `grokbot://app/v1/agent?id=${encodeURIComponent(agentId)}`;
+  reply.hidden = false;
   const img = document.getElementById("card-avatar");
   img.src = `avatars/${encodeURIComponent(bot.name)}.png`;
   img.alt = `${bot.name} avatar`;
@@ -1978,6 +2181,86 @@ function formatUpdated(iso) {
 
 function addBox(list, w, h, d, x, y, z, color) {
   list.push(paint(BOX, color, composed(x, y, z, w, h, d, 0)));
+}
+
+function addSolid(shell, w, h, d, x, y, z, color) {
+  addBox(shell, w, h, d, x, y, z, color);
+  const bottom = y - h / 2;
+  const top = y + h / 2;
+  if (top > 0.35 && bottom < 1.75) addCollider(x, z, w, d);
+}
+
+function addCollider(x, z, w, d) {
+  colliders.push({ minX: x - w / 2, maxX: x + w / 2, minZ: z - d / 2, maxZ: z + d / 2 });
+}
+
+function blocked(x, z) {
+  if (x < -34 || x > 34 || z < -26 || z > 46) return true;
+  const radius = 0.32;
+  for (const box of colliders) {
+    if (x > box.minX - radius && x < box.maxX + radius && z > box.minZ - radius && z < box.maxZ + radius) return true;
+  }
+  return false;
+}
+
+function updatePlayer(dt) {
+  const forward = (keysDown.has("w") || keysDown.has("arrowup") ? 1 : 0) - (keysDown.has("s") || keysDown.has("arrowdown") ? 1 : 0) + hold.f - hold.b;
+  const strafe = (keysDown.has("d") || keysDown.has("arrowright") ? 1 : 0) - (keysDown.has("a") || keysDown.has("arrowleft") ? 1 : 0) + hold.sr - hold.sl;
+  const turn = (keysDown.has("e") ? 1 : 0) - (keysDown.has("q") ? 1 : 0) + hold.r - hold.l;
+  player.yaw -= turn * 2.1 * dt;
+  const speed = 3.3 * dt;
+  const sin = Math.sin(player.yaw);
+  const cos = Math.cos(player.yaw);
+  const dx = (cos * strafe - sin * forward) * speed;
+  const dz = (-sin * strafe - cos * forward) * speed;
+  const nx = player.x + dx;
+  const nz = player.z + dz;
+  if (!blocked(nx, player.z)) player.x = nx;
+  if (!blocked(player.x, nz)) player.z = nz;
+}
+
+function placeWalkCamera() {
+  camera.position.set(player.x, 1.62, player.z);
+  camera.rotation.order = "YXZ";
+  camera.rotation.y = player.yaw;
+  camera.rotation.x = player.pitch;
+  camera.rotation.z = 0;
+}
+
+function applyViewMode() {
+  const pad = document.getElementById("walk-pad");
+  const toggle = document.getElementById("view-mode");
+  controls.enabled = !state.walking;
+  if (roof) roof.visible = state.walking;
+  if (pad) pad.hidden = !state.walking;
+  if (toggle) toggle.textContent = state.walking ? "Overview" : "Walk";
+  document.body.classList.toggle("walking", state.walking);
+  resize();
+  if (state.walking) placeWalkCamera();
+  else {
+    const home = homePose();
+    camera.position.copy(home.pos);
+    controls.target.copy(home.target);
+    syncControls();
+  }
+}
+
+function standNear(bot) {
+  const options = [
+    [bot.rig.position.x, bot.rig.position.z + 1.7],
+    [bot.rig.position.x, bot.rig.position.z - 1.7],
+    [bot.rig.position.x + 1.7, bot.rig.position.z],
+    [bot.rig.position.x - 1.7, bot.rig.position.z],
+  ];
+  for (const [x, z] of options) {
+    if (!blocked(x, z)) {
+      player.x = x;
+      player.z = z;
+      player.yaw = Math.atan2(-(bot.rig.position.x - x), -(bot.rig.position.z - z));
+      player.pitch = 0;
+      return;
+    }
+  }
 }
 
 function addCyl(list, r, h, x, y, z, color) {

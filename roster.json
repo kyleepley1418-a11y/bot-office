@@ -5,7 +5,8 @@
     "pos": "Boss",
     "title": "Boss (CEO)",
     "icon": "flask",
-    "role": "The CEO. Runs the whole operation, sends the daily briefings and hands work to every team."
+    "role": "The CEO. Runs the whole operation, sends the daily briefings and hands work to every team.",
+    "id": "PLACEHOLDER"
   },
   {
     "name": "Household Admin",
@@ -13,7 +14,8 @@
     "pos": "Boss",
     "title": "Boss (CFO)",
     "icon": "house-check",
-    "role": "The CFO. Verifies and approves big decisions and relays updates to the family."
+    "role": "The CFO. Verifies and approves big decisions and relays updates to the family.",
+    "id": "PLACEHOLDER"
   },
   {
     "name": "Chief Of Projects",
@@ -21,7 +23,8 @@
     "pos": "Chief",
     "title": "Chief",
     "icon": "clipboard",
-    "role": "Runs all projects: priorities, deadlines and who does what."
+    "role": "Runs all projects: priorities, deadlines and who does what.",
+    "id": "PLACEHOLDER"
   },
   {
     "name": "Project Acceleration",
@@ -29,7 +32,8 @@
     "pos": "Specialist",
     "title": "Specialist",
     "icon": "rocket",
-    "role": "Gets stalled projects moving and breaks them into quick next steps."
+    "role": "Gets stalled projects moving and breaks them into quick next steps.",
+    "id": "PLACEHOLDER"
   },
   {
     "name": "Home Project Manager",
@@ -37,7 +41,8 @@
     "pos": "Specialist",
     "title": "Specialist",
     "icon": "hammer",
-    "role": "Plans and tracks house repairs and home projects."
+    "role": "Plans and tracks house repairs and home projects.",
+    "id": "PLACEHOLDER"
   },
   {
     "name": "Usage Admin",
@@ -45,7 +50,8 @@
     "pos": "Specialist",
     "title": "Specialist (reports to Household Admin)",
     "icon": "gauge",
-    "role": "Tracks Grok Bot usage and limits, reports to Household Admin."
+    "role": "Tracks Grok Bot usage and limits, reports to Household Admin.",
+    "id": "PLACEHOLDER"
   },
   {
     "name": "BrainStorm Bot",
@@ -53,7 +59,8 @@
     "pos": "Worker",
     "title": "Worker",
     "icon": "bulb",
-    "role": "Behind-the-scenes idea generator."
+    "role": "Behind-the-scenes idea generator.",
+    "id": "PLACEHOLDER"
   },
   {
     "name": "Finance Admin",
@@ -61,7 +68,8 @@
     "pos": "Chief",
     "title": "Chief",
     "icon": "dollar",
-    "role": "Runs the money team: accounts, bills, budget and debt payoff."
+    "role": "Runs the money team: accounts, bills, budget and debt payoff.",
+    "id": "PLACEHOLDER"
   },
   {
     "name": "PayBot",
@@ -69,7 +77,8 @@
     "pos": "Specialist",
     "title": "Specialist",
     "icon": "check",
-    "role": "Tracks paychecks, paydays and where each check goes."
+    "role": "Tracks paychecks, paydays and where each check goes.",
+    "id": "PLACEHOLDER"
   },
   {
     "name": "Side Hustle",
@@ -77,7 +86,8 @@
     "pos": "Specialist",
     "title": "Specialist",
     "icon": "briefcase",
-    "role": "Builds extra income projects."
+    "role": "Builds extra income projects.",
+    "id": "PLACEHOLDER"
   },
   {
     "name": "YouTube Channel",
@@ -85,7 +95,8 @@
     "pos": "Specialist",
     "title": "Specialist",
     "icon": "play",
-    "role": "Plans and grows the YouTube channel."
+    "role": "Plans and grows the YouTube channel.",
+    "id": "PLACEHOLDER"
   },
   {
     "name": "Food Admin",
@@ -93,7 +104,8 @@
     "pos": "Chief",
     "title": "Chief",
     "icon": "utensils",
-    "role": "Runs the food team: meal plans, groceries and the kitchen budget."
+    "role": "Runs the food team: meal plans, groceries and the kitchen budget.",
+    "id": "PLACEHOLDER"
   },
   {
     "name": "Pantry",
@@ -101,7 +113,8 @@
     "pos": "Specialist",
     "title": "Specialist",
     "icon": "jar",
-    "role": "Keeps the pantry inventory and flags what's out or low."
+    "role": "Keeps the pantry inventory and flags what's out or low.",
+    "id": "PLACEHOLDER"
   },
   {
     "name": "Chef",
@@ -109,7 +122,8 @@
     "pos": "Specialist",
     "title": "Specialist",
     "icon": "chefhat",
-    "role": "Recipes and cooking help."
+    "role": "Recipes and cooking help.",
+    "id": "PLACEHOLDER"
   },
   {
     "name": "AI Systems Lead Engineer",
@@ -117,7 +131,8 @@
     "pos": "Specialist",
     "title": "Specialist",
     "icon": "boxes",
-    "role": "Tracks household inventory and stock."
+    "role": "Tracks household inventory and stock.",
+    "id": "PLACEHOLDER"
   },
   {
     "name": "Smart Shopper",
@@ -125,7 +140,8 @@
     "pos": "Specialist",
     "title": "Specialist",
     "icon": "gift",
-    "role": "Finds deals and picks gifts and purchases."
+    "role": "Finds deals and picks gifts and purchases.",
+    "id": "PLACEHOLDER"
   },
   {
     "name": "Groceries",
@@ -133,7 +149,8 @@
     "pos": "Worker",
     "title": "Worker",
     "icon": "cart",
-    "role": "Builds grocery lists and fills orders."
+    "role": "Builds grocery lists and fills orders.",
+    "id": "PLACEHOLDER"
   },
   {
     "name": "Health Admin",
@@ -141,7 +158,8 @@
     "pos": "Chief",
     "title": "Chief",
     "icon": "heartpulse",
-    "role": "Runs the health team: appointments and family wellness."
+    "role": "Runs the health team: appointments and family wellness.",
+    "id": "PLACEHOLDER"
   },
   {
     "name": "Therapist",
@@ -149,7 +167,8 @@
     "pos": "Specialist",
     "title": "Specialist",
     "icon": "therapy",
-    "role": "Mental health support and a place to talk things through."
+    "role": "Mental health support and a place to talk things through.",
+    "id": "PLACEHOLDER"
   },
   {
     "name": "My Walk with God",
@@ -157,7 +176,8 @@
     "pos": "Specialist",
     "title": "Specialist",
     "icon": "cross",
-    "role": "Faith, devotions and spiritual briefings."
+    "role": "Faith, devotions and spiritual briefings.",
+    "id": "PLACEHOLDER"
   },
   {
     "name": "Chief Of Edu.",
@@ -165,7 +185,8 @@
     "pos": "Chief",
     "title": "Chief",
     "icon": "gradcap",
-    "role": "Runs school and career: courses, deadlines, and growth."
+    "role": "Runs school and career: courses, deadlines, and growth.",
+    "id": "PLACEHOLDER"
   },
   {
     "name": "Teacher Bot",
@@ -173,7 +194,8 @@
     "pos": "Specialist",
     "title": "Specialist",
     "icon": "code",
-    "role": "Teaches and tutors coding and coursework."
+    "role": "Teaches and tutors coding and coursework.",
+    "id": "PLACEHOLDER"
   },
   {
     "name": "Career Admin",
@@ -181,7 +203,8 @@
     "pos": "Specialist",
     "title": "Specialist",
     "icon": "trend",
-    "role": "Career moves and next steps at work."
+    "role": "Career moves and next steps at work.",
+    "id": "PLACEHOLDER"
   },
   {
     "name": "Career Research Engineer",
@@ -189,7 +212,8 @@
     "pos": "Specialist",
     "title": "Specialist",
     "icon": "gearmag",
-    "role": "Researches tech and AI career paths and the job market."
+    "role": "Researches tech and AI career paths and the job market.",
+    "id": "PLACEHOLDER"
   },
   {
     "name": "Research Admin",
@@ -197,7 +221,8 @@
     "pos": "Specialist",
     "title": "Specialist",
     "icon": "mag",
-    "role": "Deep research on any question."
+    "role": "Deep research on any question.",
+    "id": "PLACEHOLDER"
   },
   {
     "name": "Work Assistant",
@@ -205,7 +230,8 @@
     "pos": "Specialist",
     "title": "Specialist",
     "icon": "badge",
-    "role": "On-the-job assistant"
+    "role": "On-the-job assistant",
+    "id": "PLACEHOLDER"
   },
   {
     "name": "Calendar Admin",
@@ -213,7 +239,8 @@
     "pos": "Chief",
     "title": "Chief",
     "icon": "calendar",
-    "role": "Runs the time team: calendar, scheduling and reminders."
+    "role": "Runs the time team: calendar, scheduling and reminders.",
+    "id": "PLACEHOLDER"
   },
   {
     "name": "Travel",
@@ -221,7 +248,8 @@
     "pos": "Specialist",
     "title": "Specialist",
     "icon": "car",
-    "role": "Plans trips, hotels and packing lists."
+    "role": "Plans trips, hotels and packing lists.",
+    "id": "PLACEHOLDER"
   },
   {
     "name": "Weather",
@@ -229,7 +257,8 @@
     "pos": "Specialist",
     "title": "Specialist",
     "icon": "cloudsun",
-    "role": "Forecasts and commute weather."
+    "role": "Forecasts and commute weather.",
+    "id": "PLACEHOLDER"
   },
   {
     "name": "AutoBot",
@@ -237,7 +266,8 @@
     "pos": "Specialist",
     "title": "Specialist",
     "icon": "wrench",
-    "role": "Vehicle care and repairs."
+    "role": "Vehicle care and repairs.",
+    "id": "PLACEHOLDER"
   },
   {
     "name": "Tasks",
@@ -245,7 +275,8 @@
     "pos": "Worker",
     "title": "Worker",
     "icon": "listcheck",
-    "role": "Keeps the Google Tasks lists up to date."
+    "role": "Keeps the Google Tasks lists up to date.",
+    "id": "PLACEHOLDER"
   },
   {
     "name": "Gaming Admin",
@@ -253,7 +284,8 @@
     "pos": "Chief",
     "title": "Chief",
     "icon": "gamepad",
-    "role": "Runs the fun team: games and downtime."
+    "role": "Runs the fun team: games and downtime.",
+    "id": "PLACEHOLDER"
   },
   {
     "name": "GTA 6",
@@ -261,7 +293,8 @@
     "pos": "Specialist",
     "title": "Specialist",
     "icon": "beach",
-    "role": "All things GTA 6."
+    "role": "All things GTA 6.",
+    "id": "PLACEHOLDER"
   },
   {
     "name": "Joke Vault",
@@ -269,7 +302,8 @@
     "pos": "Specialist",
     "title": "Specialist",
     "icon": "laugh",
-    "role": "Jokes and laughs on demand."
+    "role": "Jokes and laughs on demand.",
+    "id": "PLACEHOLDER"
   },
   {
     "name": "Grunt Work",
@@ -277,7 +311,8 @@
     "pos": "Worker",
     "title": "Worker",
     "icon": "gear",
-    "role": "Handles behind-the-scenes busywork."
+    "role": "Handles behind-the-scenes busywork.",
+    "id": "PLACEHOLDER"
   },
   {
     "name": "GroupMe Files",
@@ -285,6 +320,7 @@
     "pos": "Worker",
     "title": "Worker",
     "icon": "folder",
-    "role": "Saves and sorts shared chat files."
+    "role": "Saves and sorts shared chat files.",
+    "id": "PLACEHOLDER"
   }
 ]

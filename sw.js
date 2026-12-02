@@ -2,7 +2,7 @@
    The app shell is cached so the office can open offline.
    status.json is always requested from the network and is never stored. */
 
-const CACHE = "bot-office-shell-v2";
+const CACHE = "bot-office-shell-v3";
 
 const SHELL = [
   "./index.html",
@@ -33,7 +33,7 @@ self.addEventListener("activate", (event) => {
 });
 
 function isStatusRequest(url) {
-  return /(^|\/)status\.json$/.test(url.pathname);
+  return /(^|\/)status\.json$/.test(url.pathname) || /\/api\/status$/.test(url.pathname);
 }
 
 self.addEventListener("fetch", (event) => {
