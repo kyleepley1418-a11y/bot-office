@@ -1,149 +1,149 @@
 {
-  "updated": "2026-12-01T21:00:00-06:00",
+  "updated": "2026-12-02T16:23:16-06:00",
   "bots": {
     "Glad Scientist": {
-      "status": "working",
-      "note": "Sending the morning briefing."
+      "status": "idle",
+      "note": "Standing by"
     },
     "Household Admin": {
       "status": "idle",
-      "note": ""
+      "note": "Standing by"
     },
     "Chief Of Projects": {
       "status": "idle",
-      "note": ""
+      "note": "Standing by"
     },
     "Project Acceleration": {
       "status": "idle",
-      "note": ""
+      "note": "Standing by"
     },
     "Home Project Manager": {
       "status": "idle",
-      "note": ""
+      "note": "Standing by"
     },
     "Usage Admin": {
       "status": "idle",
-      "note": ""
+      "note": "Standing by"
     },
     "BrainStorm Bot": {
       "status": "idle",
-      "note": ""
+      "note": "Standing by"
     },
     "Finance Admin": {
-      "status": "needs_kyle",
-      "note": "A budget choice is waiting on you."
+      "status": "idle",
+      "note": "Standing by"
     },
     "PayBot": {
       "status": "idle",
-      "note": ""
+      "note": "Standing by"
     },
     "Side Hustle": {
       "status": "idle",
-      "note": ""
+      "note": "Standing by"
     },
     "YouTube Channel": {
       "status": "idle",
-      "note": ""
+      "note": "Standing by"
     },
     "Food Admin": {
       "status": "idle",
-      "note": ""
+      "note": "Standing by"
     },
     "Pantry": {
       "status": "idle",
-      "note": ""
+      "note": "Standing by"
     },
     "Chef": {
       "status": "idle",
-      "note": ""
+      "note": "Standing by"
     },
     "AI Systems Lead Engineer": {
       "status": "idle",
-      "note": ""
+      "note": "Standing by"
     },
     "Smart Shopper": {
       "status": "idle",
-      "note": ""
+      "note": "Standing by"
     },
     "Groceries": {
       "status": "idle",
-      "note": ""
+      "note": "Standing by"
     },
     "Health Admin": {
       "status": "idle",
-      "note": ""
+      "note": "Standing by"
     },
     "Therapist": {
       "status": "idle",
-      "note": ""
+      "note": "Standing by"
     },
     "My Walk with God": {
       "status": "idle",
-      "note": ""
+      "note": "Standing by"
     },
     "Chief Of Edu.": {
       "status": "idle",
-      "note": ""
+      "note": "Standing by"
     },
     "Teacher Bot": {
       "status": "idle",
-      "note": ""
+      "note": "Standing by"
     },
     "Career Admin": {
       "status": "idle",
-      "note": ""
+      "note": "Standing by"
     },
     "Career Research Engineer": {
       "status": "idle",
-      "note": ""
+      "note": "Standing by"
     },
     "Research Admin": {
       "status": "idle",
-      "note": ""
+      "note": "Standing by"
     },
     "Work Assistant": {
       "status": "idle",
-      "note": ""
+      "note": "Standing by"
     },
     "Calendar Admin": {
       "status": "idle",
-      "note": ""
+      "note": "Standing by"
     },
     "Travel": {
       "status": "idle",
-      "note": ""
+      "note": "Standing by"
     },
     "Weather": {
       "status": "idle",
-      "note": ""
+      "note": "Standing by"
     },
     "AutoBot": {
       "status": "idle",
-      "note": ""
+      "note": "Standing by"
     },
     "Tasks": {
       "status": "idle",
-      "note": ""
+      "note": "Standing by"
     },
     "Gaming Admin": {
       "status": "idle",
-      "note": ""
+      "note": "Standing by"
     },
     "GTA 6": {
       "status": "idle",
-      "note": ""
+      "note": "Standing by"
     },
     "Joke Vault": {
-      "status": "paused",
-      "note": "On a break. Punchlines resume later."
+      "status": "idle",
+      "note": "Standing by"
     },
     "Grunt Work": {
       "status": "idle",
-      "note": ""
+      "note": "Standing by"
     },
     "GroupMe Files": {
       "status": "idle",
-      "note": ""
+      "note": "Standing by"
     }
   }
 }
