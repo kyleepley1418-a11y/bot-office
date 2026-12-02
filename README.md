@@ -53,7 +53,7 @@ The page requests same-origin `/api/status` first, then `status.json`. It does n
 
 Desk lights stay put: green working, yellow idle, red needs Kyle, dim gray paused. Bots that need Kyle walk with a `!`. Idle bots sometimes wander or sit in the break room.
 
-Agent ids are placeholders. In `roster.json` every bot has `"id": "PLACEHOLDER"`, and `AGENT_IDS` in `js/office.js` is marked the same way. Replace those values with the real Grok Bot ids.
+Each bot's Grok Bot agent id is in `roster.json` and in `AGENT_IDS` in `js/office.js`. **Reply in Grok Bot** uses that id.
 
 ## Day, night, and Christmas
 

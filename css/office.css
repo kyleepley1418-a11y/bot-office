@@ -233,6 +233,7 @@ button:focus-visible, select:focus-visible, a:focus-visible {
 #needs-empty { margin: 0; color: var(--muted); }
 
 #card {
+  z-index: 5;
   left: 50%;
   bottom: calc(12px + env(safe-area-inset-bottom));
   transform: translateX(-50%);
@@ -243,6 +244,8 @@ button:focus-visible, select:focus-visible, a:focus-visible {
   grid-template-columns: 76px 1fr;
   gap: 12px;
 }
+
+body.card-open #walk-pad { display: none; }
 
 #card[hidden] { display: none; }
 

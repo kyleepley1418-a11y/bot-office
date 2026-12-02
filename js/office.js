@@ -60,44 +60,43 @@ const state = {
   walking: true,
 };
 
-// PLACEHOLDER MAP — replace each value with the real Grok Bot agent id when Kyle sends them.
 const AGENT_IDS = {
-  "Glad Scientist": "PLACEHOLDER",
-  "Household Admin": "PLACEHOLDER",
-  "Chief Of Projects": "PLACEHOLDER",
-  "Project Acceleration": "PLACEHOLDER",
-  "Home Project Manager": "PLACEHOLDER",
-  "Usage Admin": "PLACEHOLDER",
-  "BrainStorm Bot": "PLACEHOLDER",
-  "Finance Admin": "PLACEHOLDER",
-  "PayBot": "PLACEHOLDER",
-  "Side Hustle": "PLACEHOLDER",
-  "YouTube Channel": "PLACEHOLDER",
-  "Food Admin": "PLACEHOLDER",
-  "Pantry": "PLACEHOLDER",
-  "Chef": "PLACEHOLDER",
-  "AI Systems Lead Engineer": "PLACEHOLDER",
-  "Smart Shopper": "PLACEHOLDER",
-  "Groceries": "PLACEHOLDER",
-  "Health Admin": "PLACEHOLDER",
-  "Therapist": "PLACEHOLDER",
-  "My Walk with God": "PLACEHOLDER",
-  "Chief Of Edu.": "PLACEHOLDER",
-  "Teacher Bot": "PLACEHOLDER",
-  "Career Admin": "PLACEHOLDER",
-  "Career Research Engineer": "PLACEHOLDER",
-  "Research Admin": "PLACEHOLDER",
-  "Work Assistant": "PLACEHOLDER",
-  "Calendar Admin": "PLACEHOLDER",
-  "Travel": "PLACEHOLDER",
-  "Weather": "PLACEHOLDER",
-  "AutoBot": "PLACEHOLDER",
-  "Tasks": "PLACEHOLDER",
-  "Gaming Admin": "PLACEHOLDER",
-  "GTA 6": "PLACEHOLDER",
-  "Joke Vault": "PLACEHOLDER",
-  "Grunt Work": "PLACEHOLDER",
-  "GroupMe Files": "PLACEHOLDER",
+  "Glad Scientist": "35a37a79-c3f1-41d1-80b2-9508f9afb1e2",
+  "Household Admin": "e0ad85ba-b689-4700-9206-6a78ea1160a4",
+  "Chief Of Projects": "fd0753fe-5d27-4388-b3eb-e9453b426299",
+  "Project Acceleration": "f12c0b77-71f0-4cdf-8917-3e43fd97994d",
+  "Home Project Manager": "ce1532fb-c274-438b-98ac-b0b78ad57e2e",
+  "Usage Admin": "63ec1391-4934-4045-9704-caf2d44f0f3f",
+  "BrainStorm Bot": "3918da29-1aae-43d9-be1f-07743ee1ea60",
+  "Finance Admin": "edc11918-1363-46fe-b71d-8b2c926a3059",
+  "PayBot": "98f4d7e6-38db-48d2-863b-13e97ee45a8d",
+  "Side Hustle": "5c058144-8055-4f22-9a61-eceae6d299c5",
+  "YouTube Channel": "4bf76c07-47f8-4da8-8de8-9a9149d18c9a",
+  "Food Admin": "28d23e29-f5a1-4e6f-873d-667ba2d685db",
+  "Pantry": "289dd4b4-0cfd-4f4f-b079-9691a1609981",
+  "Chef": "b93dd8a0-fe22-4f29-813c-4ea0be281064",
+  "AI Systems Lead Engineer": "95d0c15e-6dab-486f-87a9-8267205a22e4",
+  "Smart Shopper": "ce0f0863-9070-44d3-9f5c-42253d7faffb",
+  "Groceries": "a1de397d-cf46-476d-a690-e6d7beb3ef6c",
+  "Health Admin": "6c58d86f-f776-4a63-835d-a25f717e38fc",
+  "Therapist": "5a4326c3-60c5-4c8e-830d-22a99081d4d0",
+  "My Walk with God": "b0d3f48c-cb71-4968-9813-a003fea3649c",
+  "Chief Of Edu.": "89f4a823-925a-4658-a690-f84bcf805be4",
+  "Teacher Bot": "2f4d321c-ff0f-456c-ac38-d026414b0a3b",
+  "Career Admin": "7a02b8ba-cb52-4249-b742-8a9e76c3bd95",
+  "Career Research Engineer": "6a017dfe-821f-45b3-b532-b564fd00f9c7",
+  "Research Admin": "d264667f-c2c5-4512-bb5d-809fda35f7d1",
+  "Work Assistant": "464c3a5b-504b-4761-b219-668337bb8390",
+  "Calendar Admin": "5b083fe6-9ea3-484e-bdb1-282e15da58b8",
+  "Travel": "a0d9a076-226f-4655-9807-6bdc206be8c0",
+  "Weather": "4c6f7ac6-fb01-41d7-b0fb-087f927aaa69",
+  "AutoBot": "c66c2ff8-7a92-484d-b97b-b946d669cebf",
+  "Tasks": "f8d34bd5-eeef-4eca-8224-c5a6b530268d",
+  "Gaming Admin": "0b0c6eae-8d4b-412e-959c-d0f71b5574fa",
+  "GTA 6": "b167b355-6ffc-4005-bdfe-d81978f5925e",
+  "Joke Vault": "d2d2f086-99da-4b88-8417-bee4769622ad",
+  "Grunt Work": "ccdf87b7-b3bf-48a2-9c66-015bcca641fa",
+  "GroupMe Files": "7ec977fe-079b-462d-aec5-aabf8820e910",
 };
 
 const player = { x: 0, z: 21.4, yaw: 0, pitch: 0 };
@@ -1858,6 +1857,7 @@ function openCard(name) {
   const card = document.getElementById("card");
   fillCard(name);
   card.hidden = false;
+  document.body.classList.add("card-open");
   document.getElementById("card-close").focus();
 }
 
@@ -1898,6 +1898,7 @@ function fillCard(name) {
 function closeCard() {
   cardBot = null;
   document.getElementById("card").hidden = true;
+  document.body.classList.remove("card-open");
 }
 
 function pick(clientX, clientY) {
