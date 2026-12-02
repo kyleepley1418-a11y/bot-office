@@ -101,7 +101,11 @@ const AGENT_IDS = {
 
 const player = { x: 0, z: 21.4, yaw: 0, pitch: 0 };
 const keysDown = new Set();
-const hold = { f: 0, b: 0, l: 0, r: 0, sl: 0, sr: 0 };
+const stickInput = {
+  move: { x: 0, y: 0 },
+  look: { x: 0, y: 0 },
+};
+const STICK_DEAD = 0.12;
 const colliders = [];
 let roof = null;
 
@@ -1721,19 +1725,7 @@ function bindUi() {
     state.walking = !state.walking;
     applyViewMode();
   });
-  for (const button of document.querySelectorAll("#walk-pad button")) {
-    const key = button.dataset.hold;
-    const press = (value, event) => {
-      hold[key] = value;
-      event.preventDefault();
-    };
-    button.addEventListener("pointerdown", (event) => {
-      press(1, event);
-      button.setPointerCapture(event.pointerId);
-    });
-    button.addEventListener("pointerup", (event) => press(0, event));
-    button.addEventListener("pointercancel", (event) => press(0, event));
-  }
+  bindSticks();
   window.addEventListener("keydown", (event) => {
     if (event.target.closest("input, textarea, select")) return;
     keysDown.add(event.key.toLowerCase());
@@ -1744,7 +1736,7 @@ function bindUi() {
   });
   window.addEventListener("blur", () => {
     keysDown.clear();
-    hold.f = hold.b = hold.l = hold.r = hold.sl = hold.sr = 0;
+    releaseSticks();
   });
   qualityBtn.addEventListener("click", () => {
     state.lite = !state.lite;
@@ -1885,6 +1877,94 @@ function bindUi() {
   updateHud();
 }
 
+function bindSticks() {
+  for (const el of document.querySelectorAll("#sticks .stick")) {
+    const axis = el.dataset.stick;
+    if (axis !== "move" && axis !== "look") continue;
+    const knob = el.querySelector(".stick-knob");
+    el._pointer = null;
+
+    const reset = () => {
+      el._pointer = null;
+      stickInput[axis].x = 0;
+      stickInput[axis].y = 0;
+      el.classList.remove("is-active");
+      if (knob) knob.style.transform = "translate(0px, 0px)";
+    };
+    el._resetStick = reset;
+
+    const update = (clientX, clientY) => {
+      const rect = el.getBoundingClientRect();
+      const knobSize = knob ? knob.getBoundingClientRect().width : rect.width * 0.38;
+      const limit = Math.max(8, rect.width / 2 - knobSize / 2 - 6);
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      let dx = clientX - cx;
+      let dy = clientY - cy;
+      const dist = Math.hypot(dx, dy);
+      if (dist > limit) {
+        dx = (dx / dist) * limit;
+        dy = (dy / dist) * limit;
+      }
+      if (knob) knob.style.transform = `translate(${dx}px, ${dy}px)`;
+      const nx = dx / limit;
+      const ny = -dy / limit;
+      const mag = Math.hypot(nx, ny);
+      if (mag < STICK_DEAD) {
+        stickInput[axis].x = 0;
+        stickInput[axis].y = 0;
+        return;
+      }
+      const scale = ((mag - STICK_DEAD) / (1 - STICK_DEAD)) / mag;
+      stickInput[axis].x = nx * scale;
+      stickInput[axis].y = ny * scale;
+    };
+
+    el.addEventListener("pointerdown", (event) => {
+      if (el._pointer !== null) return;
+      if (event.pointerType === "mouse" && event.button !== 0) return;
+      el._pointer = event.pointerId;
+      el.classList.add("is-active");
+      try { el.setPointerCapture(event.pointerId); } catch { /* pointer already ended */ }
+      update(event.clientX, event.clientY);
+      event.preventDefault();
+    }, { passive: false });
+
+    el.addEventListener("pointermove", (event) => {
+      if (event.pointerId !== el._pointer) return;
+      update(event.clientX, event.clientY);
+      event.preventDefault();
+    }, { passive: false });
+
+    const end = (event) => {
+      if (event.pointerId !== el._pointer) return;
+      try {
+        if (el.hasPointerCapture(event.pointerId)) el.releasePointerCapture(event.pointerId);
+      } catch { /* already released */ }
+      reset();
+    };
+    el.addEventListener("pointerup", end);
+    el.addEventListener("pointercancel", end);
+    el.addEventListener("lostpointercapture", (event) => {
+      if (el._pointer !== null && event.pointerId !== el._pointer) return;
+      reset();
+    });
+    el.addEventListener("contextmenu", (event) => event.preventDefault());
+  }
+}
+
+function releaseSticks() {
+  for (const el of document.querySelectorAll("#sticks .stick")) {
+    const id = el._pointer;
+    if (id != null) {
+      try {
+        if (el.hasPointerCapture(id)) el.releasePointerCapture(id);
+      } catch { /* pointer already gone */ }
+    }
+    if (typeof el._resetStick === "function") el._resetStick();
+  }
+}
+
 function paintQuality(button) {
   button.textContent = state.lite ? "Lite mode" : "Full detail";
   button.setAttribute("aria-pressed", String(state.lite));
@@ -1931,6 +2011,7 @@ function updateHud() {
 }
 
 function openCard(name) {
+  releaseSticks();
   cardBot = name;
   const card = document.getElementById("card");
   fillCard(name);
@@ -2186,6 +2267,11 @@ function exposeDebug() {
     eggs: () => eggs.map((e) => ({ id: e.id, kind: e.kind, ...projectObject(e.group) })),
     projectMotto: () => projectObject(mottoMesh),
     projectBot: (name) => projectObject(botByName.get(name).rig),
+    player: () => ({ x: player.x, z: player.z, yaw: player.yaw, pitch: player.pitch }),
+    sticks: () => ({
+      move: { x: stickInput.move.x, y: stickInput.move.y },
+      look: { x: stickInput.look.x, y: stickInput.look.y },
+    }),
   };
 }
 
@@ -2283,10 +2369,11 @@ function blocked(x, z) {
 }
 
 function updatePlayer(dt) {
-  const forward = (keysDown.has("w") || keysDown.has("arrowup") ? 1 : 0) - (keysDown.has("s") || keysDown.has("arrowdown") ? 1 : 0) + hold.f - hold.b;
-  const strafe = (keysDown.has("d") || keysDown.has("arrowright") ? 1 : 0) - (keysDown.has("a") || keysDown.has("arrowleft") ? 1 : 0) + hold.sr - hold.sl;
-  const turn = (keysDown.has("e") ? 1 : 0) - (keysDown.has("q") ? 1 : 0) + hold.r - hold.l;
+  const forward = (keysDown.has("w") || keysDown.has("arrowup") ? 1 : 0) - (keysDown.has("s") || keysDown.has("arrowdown") ? 1 : 0) + stickInput.move.y;
+  const strafe = (keysDown.has("d") || keysDown.has("arrowright") ? 1 : 0) - (keysDown.has("a") || keysDown.has("arrowleft") ? 1 : 0) + stickInput.move.x;
+  const turn = (keysDown.has("e") ? 1 : 0) - (keysDown.has("q") ? 1 : 0) + stickInput.look.x;
   player.yaw -= turn * 2.1 * dt;
+  player.pitch = THREE.MathUtils.clamp(player.pitch + stickInput.look.y * 1.25 * dt, -1.05, 1.05);
   const speed = 3.3 * dt;
   const sin = Math.sin(player.yaw);
   const cos = Math.cos(player.yaw);
@@ -2307,11 +2394,12 @@ function placeWalkCamera() {
 }
 
 function applyViewMode() {
-  const pad = document.getElementById("walk-pad");
+  const sticks = document.getElementById("sticks");
   const toggle = document.getElementById("view-mode");
   controls.enabled = !state.walking;
   if (roof) roof.visible = state.walking;
-  if (pad) pad.hidden = !state.walking;
+  if (sticks) sticks.hidden = !state.walking;
+  if (!state.walking) releaseSticks();
   if (toggle) toggle.textContent = state.walking ? "Overview" : "Walk";
   document.body.classList.toggle("walking", state.walking);
   resize();

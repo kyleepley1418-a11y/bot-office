@@ -48,7 +48,7 @@
   </div>
 
   <div id="help-pop" hidden>
-    Walk with the buttons, or WASD and the arrow keys. Drag to look. Q and E turn.
+    Left stick moves and right stick looks. Push farther to go faster. WASD or the arrow keys also move, Q and E turn, and dragging looks around.
     Overview switches back to the map. Green means working, yellow means idle, red means they need you, and gray means paused.
     Walk up to a bot and tap them. The Motto sign is on the wall inside the front door.
     <p><button id="lock-site" type="button">Lock</button></p>
@@ -89,13 +89,13 @@
     </form>
   </div>
 
-  <div id="walk-pad" aria-label="Walk">
-    <button type="button" data-hold="sl" aria-label="Strafe left">↖</button>
-    <button type="button" data-hold="f" aria-label="Forward">↑</button>
-    <button type="button" data-hold="sr" aria-label="Strafe right">↗</button>
-    <button type="button" data-hold="l" aria-label="Turn left">←</button>
-    <button type="button" data-hold="b" aria-label="Back">↓</button>
-    <button type="button" data-hold="r" aria-label="Turn right">→</button>
+  <div id="sticks">
+    <div class="stick stick-move" data-stick="move" role="group" aria-label="Move joystick">
+      <div class="stick-knob"></div>
+    </div>
+    <div class="stick stick-look" data-stick="look" role="group" aria-label="Look joystick">
+      <div class="stick-knob"></div>
+    </div>
   </div>
 
   <div id="loader"><p>Opening the office…</p></div>
