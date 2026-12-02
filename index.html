@@ -35,6 +35,7 @@
   <nav id="teams" class="hud" aria-label="Teams"></nav>
 
   <div id="dock" class="hud">
+    <button id="view-mode" type="button">Overview</button>
     <button id="reset" type="button">Reset view</button>
     <button id="quality" type="button" aria-pressed="false">Full detail</button>
     <button id="refresh" type="button">Refresh</button>
@@ -47,9 +48,9 @@
   </div>
 
   <div id="help-pop" hidden>
-    Drag to look around. Pinch or scroll to zoom. Two fingers, or the right mouse button, slides the view.
-    Green desk light means working, yellow means idle, red means they need you, and gray means paused.
-    Red bots walk the floor with a ! so you can spot them. Tap a bot for their card.
+    Walk with the buttons, or WASD and the arrow keys. Drag to look. Q and E turn.
+    Overview switches back to the map. Green means working, yellow means idle, red means they need you, and gray means paused.
+    Walk up to a bot and tap them. The Motto sign is on the wall inside the front door.
   </div>
 
   <section id="needs-panel" hidden>
@@ -66,6 +67,8 @@
       <p><span class="team-pill" id="card-team"></span> <span class="status-pill" id="card-status"></span></p>
       <p id="card-role"></p>
       <p class="note" id="card-note"></p>
+      <p class="question" id="card-question" hidden></p>
+      <a id="card-reply" href="grokbot://app/v1/agent">Reply in Grok Bot</a>
     </div>
     <button id="card-close" type="button" aria-label="Close">×</button>
   </article>
@@ -74,6 +77,15 @@
     <strong>Bot teams are the future, we are the future</strong>
   </div>
   <div id="toast" hidden role="status"></div>
+
+  <div id="walk-pad" aria-label="Walk">
+    <button type="button" data-hold="sl" aria-label="Strafe left">↖</button>
+    <button type="button" data-hold="f" aria-label="Forward">↑</button>
+    <button type="button" data-hold="sr" aria-label="Strafe right">↗</button>
+    <button type="button" data-hold="l" aria-label="Turn left">←</button>
+    <button type="button" data-hold="b" aria-label="Back">↓</button>
+    <button type="button" data-hold="r" aria-label="Turn right">→</button>
+  </div>
 
   <div id="loader"><p>Opening the office…</p></div>
   <div id="fatal" hidden><p id="fatal-text"></p></div>

@@ -1,96 +1,97 @@
 # Bot Office
 
-A static 3D office for the assistant team. Each team has its own colored room. Every bot stands at a desk with a low-poly body in the team color and its avatar on a face screen. Open it on a phone or a desktop browser to see who is working and who needs Kyle.
+A walkable 3D office for the assistant team. Each team has a room. Every bot has a low-poly body in the team color and its avatar on a face screen. Walk the halls to see who is working and who needs Kyle.
 
-Expected GitHub Pages URL, after Pages is enabled and `main` is deployed:
+The private host is Cloudflare Pages behind Cloudflare Access. GitHub Pages still deploys the same files and shows the idle fallback in `status.json`, because it has no Worker or KV.
 
-https://kyleepley1418-a11y.github.io/bot-office/
+GitHub Pages URL: https://kyleepley1418-a11y.github.io/bot-office/
 
 ## Run it locally
-
-The page is an ES module, so open it from a local server rather than a `file://` URL.
 
 ```bash
 python3 -m http.server 8765
 ```
 
-Then visit http://127.0.0.1:8765/
+Visit http://127.0.0.1:8765/
 
-## Install on an Android home screen
-
-The site is a PWA. In Chrome: menu, **Install app** or **Add to Home screen**. The name is **Bot Office**. It opens standalone.
-
-`manifest.webmanifest` uses a relative `start_url` and `scope` of `./`, so on GitHub Pages the installed app opens `/bot-office/`. Icons are the 192 and 512 images, including maskable ones, plus an Apple touch icon.
-
-`sw.js` caches the app shell (HTML, CSS, JS, roster, icons). **Status (the feed and `status.json`) is always fetched from the network and is never cached.**
+The page asks for `/api/status` first. A plain static server answers 404, and the office then uses `status.json`. That 404 in the console is the fallback working.
 
 ## Controls
 
-- Drag to orbit. Scroll or pinch to zoom. Right-drag, or two fingers, to slide.
-- **Reset view** frames the office again. On a phone the frame is one column of rooms; swipe to the other columns or tap a team chip.
-- Tap a bot for a card with its avatar, name, title, team, role, status, and note.
-- **Needs you** lists every `needs_kyle` bot and flies the camera to that bot, wherever they are walking.
-- **Lite mode / Full detail** lowers the pixel ratio on small or low-power devices. The choice is remembered on this browser. The office also starts in lite mode when the device asks for reduced data, reports 2 GB of memory or less, or is a narrow screen with four or fewer cores.
-- **Refresh** reloads the live status. The page also reloads it when you come back to the tab. The request uses a cache-busting query string and `cache: "no-store"`.
+- Walk mode is the default. On a phone, use the pad: forward, back, turn left, turn right, and strafe. Drag the view to look.
+- On a desktop, WASD or the arrow keys move, Q and E turn, and dragging looks around.
+- You collide with walls and desks. Doors are the gaps between rooms, and the front door opens onto the sidewalk and parking lot.
+- **Overview** switches to the map camera. **Walk** comes back. **Reset view** returns to the front door, or reframes the map.
+- Walk up to a bot and tap them. The card shows the name, status, note, and, when they need Kyle, their question as plain text. **Reply in Grok Bot** opens `grokbot://app/v1/agent?id=...`.
+- **Needs you** lists those bots and walks you over to them.
+- The **Motto** sign is upright on the wall just inside the front door, beside the next doorway.
+- **Refresh** reloads status. Coming back to the tab does too.
 
-## Live status
+## Status
 
-Status is live. Each bot runs a one-line report on the owner's computer, which rebuilds a privacy-filtered status and uploads it to a free public read-only JSON feed (`STATUS_FEED` in `js/office.js`). The site reads the feed first and falls back to this repo's `status.json` (all idle) if the feed is unreachable. The site does not invent status. A bot missing from the data is shown as idle. The format is:
+The page requests same-origin `/api/status` first, then `status.json`. It does not use a public feed. A missing bot is idle.
 
 ```json
 {
-  "updated": "2026-12-01T21:00:00-06:00",
+  "updated": "2026-12-02T16:00:00-06:00",
   "bots": {
-    "Glad Scientist": { "status": "working", "note": "Sending the morning briefing." },
-    "Finance Admin": { "status": "needs_kyle", "note": "A budget choice is waiting on you." }
+    "Finance Admin": {
+      "status": "needs_kyle",
+      "note": "A budget choice is waiting.",
+      "question": "Which bill should be paid first?"
+    }
   }
 }
 ```
 
 | Field | Meaning |
 | --- | --- |
-| `updated` | ISO timestamp. Shown in the HUD in `America/Chicago`. |
-| `bots` | Object keyed by the bot's roster name. |
-| `status` | `working`, `needs_kyle`, `idle`, or `paused`. Anything else is treated as idle. |
-| `note` | Short public text, or `""`. |
+| `updated` | ISO timestamp, shown in America/Chicago. |
+| `status` | `working`, `needs_kyle`, `idle`, or `paused`. |
+| `note` | Short text. The API stores at most 120 characters. |
+| `question` | Only for `needs_kyle`. Plain text, at most 600 characters. |
 
-The fallback `status.json` lists every bot as idle.
+Desk lights stay put: green working, yellow idle, red needs Kyle, dim gray paused. Bots that need Kyle walk with a `!`. Idle bots sometimes wander or sit in the break room.
 
-### What the lights and bodies do
+Each bot's Grok Bot agent id is in `roster.json` and in `AGENT_IDS` in `js/office.js`. **Reply in Grok Bot** uses that id.
 
-Each desk has a stack light that stays at the desk:
+## Day, night, and Christmas
 
-| Status | Desk light | Bot |
-| --- | --- | --- |
-| `working` | Green | Stays at the desk and types |
-| `idle` | Yellow | Dim. Sometimes wanders, and sometimes visits the break room, then comes back |
-| `needs_kyle` | Red | Walks the office with a pulsing `!` overhead |
-| `paused` | Dim gray, off | Stays at the desk, gray |
+Lighting follows America/Chicago. Windows and the sky outside show day, sunset, or a starry night, with warm lamps after dark. In December the break room gets a tree, string lights, garland, Santa hats, and light snow. The Theme menu can force that on or off.
 
-## Day and night
+## Install
 
-Lighting follows the real clock in `America/Chicago`, including a longer December night. The sky, the sun, and the windows move through day, sunrise or sunset, and a starry night. After dark the hanging lamps and a warm fill light keep the rooms readable. The HUD clock shows the Chicago time and the period.
+The site is a PWA. In Chrome: **Install app** or **Add to Home screen**. `sw.js` caches the shell and always loads `/api/status` and `status.json` from the network.
 
-## Christmas
+## GitHub Pages
 
-In December (Chicago date) the office decorates itself: a tree in the break room, string lights, garland, Santa hats, and light snow outside the windows. The **Theme** menu can force it on, force it off, or leave it on Auto. The choice is saved on this browser.
+Pushing to `main` runs `.github/workflows/pages.yml`. That host only has the static fallback, so everyone there looks idle.
 
-## Hidden bits
+## Cloudflare Pages
 
-Small objects are scattered in random spots each visit. Tap one for a joke, confetti, a pop, or a short dance. They are family-friendly.
+Do these in the Cloudflare dashboard. This repo cannot create the project, the KV namespace, or the Access application for you.
 
-The front wall has a **Motto** sign. Tap it and the page shows and speaks "Bot teams are the future, we are the future". Then every bot jumps and shouts "Woohoo! The future!" Sound is generated in the browser and only starts after that tap.
+1. **Create the Pages project** from this GitHub repo. Build command: leave empty. Build output directory: `/` (the repo root). The `functions` folder is the Pages Function. `wrangler.toml` names the KV binding `STATUS_KV`.
 
-## Privacy
+2. **Create the KV namespace.**
+   ```bash
+   npx wrangler kv namespace create STATUS_KV
+   ```
+   Put the printed id in `wrangler.toml` in place of `REPLACE_WITH_KV_NAMESPACE_ID`, and bind that namespace to the Pages project as `STATUS_KV` (Settings → Functions → KV namespace bindings).
 
-This site is public. It publishes bot names, titles, teams, avatars, short roles, and the status file. Role text stays generic: no family names, account names, health details, or amounts. There is no analytics and no tracker.
+3. **Set the secret** `REPORT_TOKEN` on the Pages project (Settings → Variables and secrets → Secret). Pick a long random value. The reporter sends it as `Authorization: Bearer <REPORT_TOKEN>`.
 
-## Deploy
+4. **Access.** Zero Trust → Access → Applications → Add an application → Self-hosted.
+   - Domain: the Pages hostname (for example `bot-office.pages.dev`).
+   - Policy name: family. Action: **Allow**. Include → Selector **Emails** → `kyle.epley1418@gmail.com` and `tramellshelbye2@gmail.com`. Identity: **One-time PIN**.
+   - Second policy, above the Allow policy: name `Status reporter`, action **Bypass**, only for writes. Use a rule expression:
+     ```
+     (http.request.method eq "POST" or http.request.method eq "PUT") and http.request.uri.path eq "/api/status"
+     ```
+     GET stays behind the email PIN, so questions are not public. POST and PUT still fail without the bearer token, which the Worker checks.
 
-Pushing to `main` runs `.github/workflows/pages.yml`, which uploads the static site with `actions/upload-pages-artifact` and deploys it with `actions/deploy-pages`. No build step.
+   That bypass is the simplest safe option. A service token also works (the reporter would send `CF-Access-Client-Id` and `CF-Access-Client-Secret` plus the bearer token) but it is more setup. Do not bypass GET.
 
-If GitHub Pages is not enabled yet, turn it on once:
+5. **Reporter.** `POST` or `PUT` `https://<your-domain>/api/status` with `Authorization: Bearer <REPORT_TOKEN>` and the JSON above. `GET /api/status` returns the stored JSON with `cache-control: no-store`.
 
-**Settings → Pages → Build and deployment → Source: GitHub Actions.**
-
-The first deploy happens on the next push to `main` after that setting is saved.
+Until KV has a value, GET returns `{ "updated": null, "bots": {} }` and the office shows everyone idle.
