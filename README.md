@@ -97,7 +97,7 @@ Until KV has a status value, a signed-in GET returns `{ "updated": null, "bots":
 { "salt": "<hex>", "iterations": 100000, "hash": "<hex>" }
 ```
 
-PBKDF2-SHA256, dklen 32. The password is the passcode's UTF-8 bytes with no trimming and no extra newline. The salt is the **decoded** hex bytes, not the hex string. `iterations` is an integer from 100000 through 1000000. `salt` is 8 to 64 bytes (16 to 128 hex characters). `hash` is exactly 32 bytes (64 hex characters). Store lowercase hex.
+PBKDF2-SHA256, dklen 32. The password is the passcode's UTF-8 bytes with no trimming and no extra newline. The salt is the **decoded** hex bytes, not the hex string. `iterations` must be 100000. Cloudflare Workers WebCrypto PBKDF2 supports at most 100000 iterations. `POST /api/passcode` rejects a higher value with 400. A stored hash above that limit makes `POST /api/unlock` return an error instead of running PBKDF2. `salt` is 8 to 64 bytes (16 to 128 hex characters). `hash` is exactly 32 bytes (64 hex characters). Store lowercase hex.
 
 This matches Python:
 

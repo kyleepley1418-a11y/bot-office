@@ -1,4 +1,4 @@
-import { bearerOk, json, passcodeRecordOk } from "../_lib/auth.js";
+import { bearerOk, iterationsTooHigh, json, passcodeRecordOk } from "../_lib/auth.js";
 
 export async function onRequest(context) {
   const { request, env } = context;
@@ -19,8 +19,11 @@ export async function onRequest(context) {
     iterations: body.iterations,
     hash: typeof body.hash === "string" ? body.hash.toLowerCase() : "",
   };
+  if (iterationsTooHigh(record.iterations)) {
+    return json({ error: "PBKDF2 iterations must be at most 100000" }, 400);
+  }
   if (!passcodeRecordOk(record)) {
-    return json({ error: "expected {salt, iterations, hash} with PBKDF2-SHA256, dklen 32, iterations >= 100000" }, 400);
+    return json({ error: "expected {salt, iterations, hash} with PBKDF2-SHA256, dklen 32, iterations must be 100000" }, 400);
   }
   await env.STATUS_KV.put("passcode_hash", JSON.stringify(record));
   return json({ ok: true }, 200);

@@ -2,7 +2,7 @@
 //   password: UTF-8 bytes of the passcode, no trimming and no added newline
 //   salt: bytes from hex-decoding the "salt" string (not the hex text itself)
 //   hash: SHA-256
-//   iterations: integer >= 100000
+//   iterations: integer, exactly 100000 (Workers WebCrypto PBKDF2 maximum)
 //   dklen: 32 bytes (256 bits)
 //   stored "hash" and "salt": lowercase hex
 //
@@ -15,7 +15,11 @@ const SESSION_SECONDS = 180 * 24 * 60 * 60;
 const FAIL_WINDOW_SECONDS = 15 * 60;
 const FAIL_LIMIT = 5;
 const MIN_ITERATIONS = 100000;
-const MAX_ITERATIONS = 1000000;
+const MAX_ITERATIONS = 100000;
+
+export function iterationsTooHigh(iterations) {
+  return typeof iterations === "number" && iterations > MAX_ITERATIONS;
+}
 
 export function json(body, status, extraHeaders) {
   const headers = {
