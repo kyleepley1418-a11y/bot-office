@@ -81,17 +81,47 @@ Do these in the Cloudflare dashboard. This repo cannot create the project, the K
 
 3. **Set the secret** `REPORT_TOKEN` on the Pages project (Settings → Variables and secrets → Secret). Pick a long random value. The reporter sends it as `Authorization: Bearer <REPORT_TOKEN>`.
 
-4. **Access.** Zero Trust → Access → Applications → Add an application → Self-hosted.
-   - Domain: the Pages hostname (for example `bot-office.pages.dev`).
-   - Policy name: family. Action: **Allow**. Include → Selector **Emails** → `kyle.epley1418@gmail.com` and `tramellshelbye2@gmail.com`. Identity: **One-time PIN**.
-   - Second policy, above the Allow policy: name `Status reporter`, action **Bypass**, only for writes. Use a rule expression:
-     ```
-     (http.request.method eq "POST" or http.request.method eq "PUT") and http.request.uri.path eq "/api/status"
-     ```
-     GET stays behind the email PIN, so questions are not public. POST and PUT still fail without the bearer token, which the Worker checks.
+4. **Passcode, not Access.** The office lock is a passcode stored in KV. Cloudflare Access is not required. `GET /api/status` returns `401` `{"locked":true}` until the browser has a valid `bo_session` cookie. The page then shows the unlock card and keeps the idle `status.json` office behind it. `POST /api/status` does not use that cookie. It still requires `Authorization: Bearer <REPORT_TOKEN>`.
 
-   That bypass is the simplest safe option. A service token also works (the reporter would send `CF-Access-Client-Id` and `CF-Access-Client-Secret` plus the bearer token) but it is more setup. Do not bypass GET.
+5. **Set the passcode** from your machine. Hash it locally and `POST /api/passcode` with the bearer token. The site never receives the passcode hash from the repo.
 
-5. **Reporter.** `POST` or `PUT` `https://<your-domain>/api/status` with `Authorization: Bearer <REPORT_TOKEN>` and the JSON above. `GET /api/status` returns the stored JSON with `cache-control: no-store`.
+6. **Reporter.** `POST` or `PUT` `https://<your-domain>/api/status` with `Authorization: Bearer <REPORT_TOKEN>` and the JSON above. A signed-in browser `GET /api/status` returns the stored JSON with `cache-control: no-store`.
 
-Until KV has a value, GET returns `{ "updated": null, "bots": {} }` and the office shows everyone idle.
+Until KV has a status value, a signed-in GET returns `{ "updated": null, "bots": {} }` and the office shows everyone idle.
+
+## Passcode hash
+
+`POST /api/passcode` body, written to KV key `passcode_hash`:
+
+```json
+{ "salt": "<hex>", "iterations": 100000, "hash": "<hex>" }
+```
+
+PBKDF2-SHA256, dklen 32. The password is the passcode's UTF-8 bytes with no trimming and no extra newline. The salt is the **decoded** hex bytes, not the hex string. `iterations` is an integer from 100000 through 1000000. `salt` is 8 to 64 bytes (16 to 128 hex characters). `hash` is exactly 32 bytes (64 hex characters). Store lowercase hex.
+
+This matches Python:
+
+```python
+import hashlib, os, json
+
+passcode = "your-passcode"
+salt = os.urandom(16)
+iterations = 100_000
+digest = hashlib.pbkdf2_hmac(
+    "sha256",
+    passcode.encode("utf-8"),
+    salt,
+    iterations,
+    dklen=32,
+)
+body = {
+    "salt": salt.hex(),
+    "iterations": iterations,
+    "hash": digest.hex(),
+}
+print(json.dumps(body))
+```
+
+`POST /api/unlock` with `{ "passcode": "..." }` checks that hash. Five wrong tries from one IP in 15 minutes return 429. Success sets cookie `bo_session` for 180 days: `HttpOnly; Secure; SameSite=Strict; Path=/`. The value is `<unix-expiry>.<hmac-hex>`. The HMAC is SHA-256, the key is the `REPORT_TOKEN` secret as UTF-8, and the message is the expiry decimal string as UTF-8. Help → **Lock** calls `POST /api/lock`, which clears the cookie.
+
+GitHub Pages has no Worker, so `/api/status` 404s and that copy stays on the idle `status.json` fallback. Do not put question text in `status.json`.
