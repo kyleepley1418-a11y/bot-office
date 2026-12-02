@@ -976,20 +976,29 @@ async function loadRoster() {
   return data;
 }
 
+// Live statuses come from a public read-only feed; ../status.json is the fallback.
+const STATUS_FEED = "https://textdb.dev/api/data/BEF4A91435CA44BD3196D5E226AA7F5E00A84C51E8D1A071D1BE98C155CE5990";
+
+async function fetchStatus(url) {
+  const u = new URL(url, import.meta.url);
+  u.searchParams.set("t", String(Date.now()));
+  const res = await fetch(u, { cache: "no-store" });
+  if (!res.ok) throw new Error("status");
+  const data = await res.json();
+  if (!data || typeof data !== "object" || !data.bots || typeof data.bots !== "object") throw new Error("shape");
+  return data;
+}
+
 async function loadStatus() {
-  try {
-    const url = new URL("../status.json", import.meta.url);
-    url.searchParams.set("t", String(Date.now()));
-    const res = await fetch(url, { cache: "no-store" });
-    if (!res.ok) throw new Error("status");
-    const data = await res.json();
-    if (!data || typeof data !== "object" || !data.bots || typeof data.bots !== "object") throw new Error("shape");
-    state.statusError = false;
-    return data;
-  } catch {
-    state.statusError = true;
-    return { updated: null, bots: {} };
+  for (const url of [STATUS_FEED, "../status.json"]) {
+    try {
+      const data = await fetchStatus(url);
+      state.statusError = false;
+      return data;
+    } catch {}
   }
+  state.statusError = true;
+  return { updated: null, bots: {} };
 }
 
 function applyStatus(data) {

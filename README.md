@@ -22,7 +22,7 @@ The site is a PWA. In Chrome: menu, **Install app** or **Add to Home screen**. T
 
 `manifest.webmanifest` uses a relative `start_url` and `scope` of `./`, so on GitHub Pages the installed app opens `/bot-office/`. Icons are the 192 and 512 images, including maskable ones, plus an Apple touch icon.
 
-`sw.js` caches the app shell (HTML, CSS, JS, roster, icons). **`status.json` is always fetched from the network and is never cached.**
+`sw.js` caches the app shell (HTML, CSS, JS, roster, icons). **Status (the feed and `status.json`) is always fetched from the network and is never cached.**
 
 ## Controls
 
@@ -31,11 +31,11 @@ The site is a PWA. In Chrome: menu, **Install app** or **Add to Home screen**. T
 - Tap a bot for a card with its avatar, name, title, team, role, status, and note.
 - **Needs you** lists every `needs_kyle` bot and flies the camera to that bot, wherever they are walking.
 - **Lite mode / Full detail** lowers the pixel ratio on small or low-power devices. The choice is remembered on this browser. The office also starts in lite mode when the device asks for reduced data, reports 2 GB of memory or less, or is a narrow screen with four or fewer cores.
-- **Refresh** reloads `status.json`. The page also reloads it when you come back to the tab. The request uses a cache-busting query string and `cache: "no-store"`.
+- **Refresh** reloads the live status. The page also reloads it when you come back to the tab. The request uses a cache-busting query string and `cache: "no-store"`.
 
-## status.json
+## Live status
 
-Another process can overwrite this file about twice a day. The site does not invent status. A bot missing from the file is shown as idle.
+Status is live. Each bot runs a one-line report on the owner's computer, which rebuilds a privacy-filtered status and uploads it to a free public read-only JSON feed (`STATUS_FEED` in `js/office.js`). The site reads the feed first and falls back to this repo's `status.json` (all idle) if the feed is unreachable. The site does not invent status. A bot missing from the data is shown as idle. The format is:
 
 ```json
 {
@@ -54,7 +54,7 @@ Another process can overwrite this file about twice a day. The site does not inv
 | `status` | `working`, `needs_kyle`, `idle`, or `paused`. Anything else is treated as idle. |
 | `note` | Short public text, or `""`. |
 
-The sample file lists every bot. Most are idle. Glad Scientist is working, Finance Admin needs Kyle, and Joke Vault is paused, so the lights and the walking marker are visible. Replace the file with live data whenever you want.
+The fallback `status.json` lists every bot as idle.
 
 ### What the lights and bodies do
 
