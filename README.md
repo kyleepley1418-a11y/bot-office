@@ -18,8 +18,8 @@ The page asks for `/api/status` first. A plain static server answers 404, and th
 
 ## Controls
 
-- Walk mode is the default. On a phone, use the pad: forward, back, turn left, turn right, and strafe. Drag the view to look.
-- On a desktop, WASD or the arrow keys move, Q and E turn, and dragging looks around.
+- Walk mode is the default. On a phone, the left stick moves (forward, back, and strafe) and the right stick looks. Push the move stick farther to go faster. Drag the view to look, too.
+- On a desktop, WASD or the arrow keys move, Q and E turn, and dragging looks around. The sticks work there as well.
 - You collide with walls and desks. Doors are the gaps between rooms, and the front door opens onto the sidewalk and parking lot.
 - **Overview** switches to the map camera. **Walk** comes back. **Reset view** returns to the front door, or reframes the map.
 - Walk up to a bot and tap them. The card shows the name, status, note, and, when they need Kyle, their question as plain text. **Reply in Grok Bot** opens `grokbot://app/v1/agent?id=...`.
