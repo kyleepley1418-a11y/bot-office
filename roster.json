@@ -1,0 +1,290 @@
+[
+  {
+    "name": "Glad Scientist",
+    "team": "Command",
+    "pos": "Boss",
+    "title": "Boss (CEO)",
+    "icon": "flask",
+    "role": "The CEO. Runs the whole operation, sends the daily briefings and hands work to every team."
+  },
+  {
+    "name": "Household Admin",
+    "team": "Command",
+    "pos": "Boss",
+    "title": "Boss (CFO)",
+    "icon": "house-check",
+    "role": "The CFO. Verifies and approves big decisions and relays updates to the family."
+  },
+  {
+    "name": "Chief Of Projects",
+    "team": "Command",
+    "pos": "Chief",
+    "title": "Chief",
+    "icon": "clipboard",
+    "role": "Runs all projects: priorities, deadlines and who does what."
+  },
+  {
+    "name": "Project Acceleration",
+    "team": "Command",
+    "pos": "Specialist",
+    "title": "Specialist",
+    "icon": "rocket",
+    "role": "Gets stalled projects moving and breaks them into quick next steps."
+  },
+  {
+    "name": "Home Project Manager",
+    "team": "Command",
+    "pos": "Specialist",
+    "title": "Specialist",
+    "icon": "hammer",
+    "role": "Plans and tracks house repairs and home projects."
+  },
+  {
+    "name": "Usage Admin",
+    "team": "Command",
+    "pos": "Specialist",
+    "title": "Specialist (reports to Household Admin)",
+    "icon": "gauge",
+    "role": "Tracks Grok Bot usage and limits, reports to Household Admin."
+  },
+  {
+    "name": "BrainStorm Bot",
+    "team": "Command",
+    "pos": "Worker",
+    "title": "Worker",
+    "icon": "bulb",
+    "role": "Behind-the-scenes idea generator."
+  },
+  {
+    "name": "Finance Admin",
+    "team": "Money",
+    "pos": "Chief",
+    "title": "Chief",
+    "icon": "dollar",
+    "role": "Runs the money team: accounts, bills, budget and debt payoff."
+  },
+  {
+    "name": "PayBot",
+    "team": "Money",
+    "pos": "Specialist",
+    "title": "Specialist",
+    "icon": "check",
+    "role": "Tracks paychecks, paydays and where each check goes."
+  },
+  {
+    "name": "Side Hustle",
+    "team": "Money",
+    "pos": "Specialist",
+    "title": "Specialist",
+    "icon": "briefcase",
+    "role": "Builds extra income projects."
+  },
+  {
+    "name": "YouTube Channel",
+    "team": "Money",
+    "pos": "Specialist",
+    "title": "Specialist",
+    "icon": "play",
+    "role": "Plans and grows the YouTube channel."
+  },
+  {
+    "name": "Food Admin",
+    "team": "Home and Food",
+    "pos": "Chief",
+    "title": "Chief",
+    "icon": "utensils",
+    "role": "Runs the food team: meal plans, groceries and the kitchen budget."
+  },
+  {
+    "name": "Pantry",
+    "team": "Home and Food",
+    "pos": "Specialist",
+    "title": "Specialist",
+    "icon": "jar",
+    "role": "Keeps the pantry inventory and flags what's out or low."
+  },
+  {
+    "name": "Chef",
+    "team": "Home and Food",
+    "pos": "Specialist",
+    "title": "Specialist",
+    "icon": "chefhat",
+    "role": "Recipes and cooking help."
+  },
+  {
+    "name": "AI Systems Lead Engineer",
+    "team": "Home and Food",
+    "pos": "Specialist",
+    "title": "Specialist",
+    "icon": "boxes",
+    "role": "Tracks household inventory and stock."
+  },
+  {
+    "name": "Smart Shopper",
+    "team": "Home and Food",
+    "pos": "Specialist",
+    "title": "Specialist",
+    "icon": "gift",
+    "role": "Finds deals and picks gifts and purchases."
+  },
+  {
+    "name": "Groceries",
+    "team": "Home and Food",
+    "pos": "Worker",
+    "title": "Worker",
+    "icon": "cart",
+    "role": "Builds grocery lists and fills orders."
+  },
+  {
+    "name": "Health Admin",
+    "team": "Family and Faith",
+    "pos": "Chief",
+    "title": "Chief",
+    "icon": "heartpulse",
+    "role": "Runs the health team: appointments and family wellness."
+  },
+  {
+    "name": "Therapist",
+    "team": "Family and Faith",
+    "pos": "Specialist",
+    "title": "Specialist",
+    "icon": "therapy",
+    "role": "Mental health support and a place to talk things through."
+  },
+  {
+    "name": "My Walk with God",
+    "team": "Family and Faith",
+    "pos": "Specialist",
+    "title": "Specialist",
+    "icon": "cross",
+    "role": "Faith, devotions and spiritual briefings."
+  },
+  {
+    "name": "Chief Of Edu.",
+    "team": "School and Career",
+    "pos": "Chief",
+    "title": "Chief",
+    "icon": "gradcap",
+    "role": "Runs school and career: courses, deadlines, and growth."
+  },
+  {
+    "name": "Teacher Bot",
+    "team": "School and Career",
+    "pos": "Specialist",
+    "title": "Specialist",
+    "icon": "code",
+    "role": "Teaches and tutors coding and coursework."
+  },
+  {
+    "name": "Career Admin",
+    "team": "School and Career",
+    "pos": "Specialist",
+    "title": "Specialist",
+    "icon": "trend",
+    "role": "Career moves and next steps at work."
+  },
+  {
+    "name": "Career Research Engineer",
+    "team": "School and Career",
+    "pos": "Specialist",
+    "title": "Specialist",
+    "icon": "gearmag",
+    "role": "Researches tech and AI career paths and the job market."
+  },
+  {
+    "name": "Research Admin",
+    "team": "School and Career",
+    "pos": "Specialist",
+    "title": "Specialist",
+    "icon": "mag",
+    "role": "Deep research on any question."
+  },
+  {
+    "name": "Work Assistant",
+    "team": "School and Career",
+    "pos": "Specialist",
+    "title": "Specialist",
+    "icon": "badge",
+    "role": "On-the-job assistant"
+  },
+  {
+    "name": "Calendar Admin",
+    "team": "Time and Travel",
+    "pos": "Chief",
+    "title": "Chief",
+    "icon": "calendar",
+    "role": "Runs the time team: calendar, scheduling and reminders."
+  },
+  {
+    "name": "Travel",
+    "team": "Time and Travel",
+    "pos": "Specialist",
+    "title": "Specialist",
+    "icon": "car",
+    "role": "Plans trips, hotels and packing lists."
+  },
+  {
+    "name": "Weather",
+    "team": "Time and Travel",
+    "pos": "Specialist",
+    "title": "Specialist",
+    "icon": "cloudsun",
+    "role": "Forecasts and commute weather."
+  },
+  {
+    "name": "AutoBot",
+    "team": "Time and Travel",
+    "pos": "Specialist",
+    "title": "Specialist",
+    "icon": "wrench",
+    "role": "Vehicle care and repairs."
+  },
+  {
+    "name": "Tasks",
+    "team": "Time and Travel",
+    "pos": "Worker",
+    "title": "Worker",
+    "icon": "listcheck",
+    "role": "Keeps the Google Tasks lists up to date."
+  },
+  {
+    "name": "Gaming Admin",
+    "team": "Fun",
+    "pos": "Chief",
+    "title": "Chief",
+    "icon": "gamepad",
+    "role": "Runs the fun team: games and downtime."
+  },
+  {
+    "name": "GTA 6",
+    "team": "Fun",
+    "pos": "Specialist",
+    "title": "Specialist",
+    "icon": "beach",
+    "role": "All things GTA 6."
+  },
+  {
+    "name": "Joke Vault",
+    "team": "Fun",
+    "pos": "Specialist",
+    "title": "Specialist",
+    "icon": "laugh",
+    "role": "Jokes and laughs on demand."
+  },
+  {
+    "name": "Grunt Work",
+    "team": "Utility",
+    "pos": "Worker",
+    "title": "Worker",
+    "icon": "gear",
+    "role": "Handles behind-the-scenes busywork."
+  },
+  {
+    "name": "GroupMe Files",
+    "team": "Utility",
+    "pos": "Worker",
+    "title": "Worker",
+    "icon": "folder",
+    "role": "Saves and sorts shared chat files."
+  }
+]
