@@ -1,14 +1,6 @@
-const STATUSES = new Set(["working", "needs_kyle", "idle", "paused"]);
+import { bearerOk, json, sessionOk } from "../_lib/auth.js";
 
-function json(body, status) {
-  return new Response(JSON.stringify(body), {
-    status,
-    headers: {
-      "content-type": "application/json; charset=utf-8",
-      "cache-control": "no-store",
-    },
-  });
-}
+const STATUSES = new Set(["working", "needs_kyle", "idle", "paused"]);
 
 function validate(data) {
   if (!data || typeof data !== "object" || Array.isArray(data.bots) || !data.bots || typeof data.bots !== "object") {
@@ -31,24 +23,29 @@ function validate(data) {
   };
 }
 
+async function readStatus(env) {
+  const stored = await env.STATUS_KV.get("status");
+  if (!stored) return { updated: null, bots: {} };
+  try {
+    const data = JSON.parse(stored);
+    if (!data || typeof data !== "object" || !data.bots || typeof data.bots !== "object") return { updated: null, bots: {} };
+    return data;
+  } catch {
+    return { updated: null, bots: {} };
+  }
+}
+
 export async function onRequest(context) {
   const { request, env } = context;
   if (!env.STATUS_KV) return json({ error: "STATUS_KV is not bound" }, 500);
 
   if (request.method === "GET") {
-    const stored = await env.STATUS_KV.get("status");
-    if (!stored) return json({ updated: null, bots: {} }, 200);
-    try {
-      return json(JSON.parse(stored), 200);
-    } catch {
-      return json({ updated: null, bots: {} }, 200);
-    }
+    if (!(await sessionOk(request, env))) return json({ locked: true }, 401);
+    return json(await readStatus(env), 200);
   }
 
   if (request.method === "POST" || request.method === "PUT") {
-    const header = request.headers.get("Authorization") || "";
-    const token = env.REPORT_TOKEN || "";
-    if (!token || header !== `Bearer ${token}`) return json({ error: "unauthorized" }, 401);
+    if (!bearerOk(request, env)) return json({ error: "unauthorized" }, 401);
     let data;
     try {
       data = await request.json();

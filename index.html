@@ -51,6 +51,7 @@
     Walk with the buttons, or WASD and the arrow keys. Drag to look. Q and E turn.
     Overview switches back to the map. Green means working, yellow means idle, red means they need you, and gray means paused.
     Walk up to a bot and tap them. The Motto sign is on the wall inside the front door.
+    <p><button id="lock-site" type="button">Lock</button></p>
   </div>
 
   <section id="needs-panel" hidden>
@@ -77,6 +78,16 @@
     <strong>Bot teams are the future, we are the future</strong>
   </div>
   <div id="toast" hidden role="status"></div>
+
+  <div id="lock" hidden>
+    <form id="lock-form">
+      <h2>Office lock</h2>
+      <p>Enter the passcode.</p>
+      <input id="passcode" type="password" name="passcode" autocomplete="current-password" required>
+      <button type="submit">Unlock</button>
+      <p id="lock-msg" class="note" hidden></p>
+    </form>
+  </div>
 
   <div id="walk-pad" aria-label="Walk">
     <button type="button" data-hold="sl" aria-label="Strafe left">↖</button>

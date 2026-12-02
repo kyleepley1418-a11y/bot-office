@@ -1094,7 +1094,12 @@ async function loadRoster() {
 async function fetchStatus(url) {
   const u = new URL(url, import.meta.url);
   u.searchParams.set("t", String(Date.now()));
-  const res = await fetch(u, { cache: "no-store" });
+  const res = await fetch(u, { cache: "no-store", credentials: "same-origin" });
+  if (res.status === 401) {
+    const err = new Error("locked");
+    err.locked = true;
+    throw err;
+  }
   if (!res.ok) throw new Error("status");
   const data = await res.json();
   if (!data || typeof data !== "object" || !data.bots || typeof data.bots !== "object") throw new Error("shape");
@@ -1102,17 +1107,41 @@ async function fetchStatus(url) {
 }
 
 async function loadStatus() {
-  for (const url of ["/api/status", "../status.json"]) {
-    try {
-      const data = await fetchStatus(url);
-      state.statusError = false;
-      return data;
-    } catch {
-      /* try the next source */
-    }
+  let locked = false;
+  try {
+    const data = await fetchStatus("/api/status");
+    hideLock();
+    state.statusError = false;
+    return data;
+  } catch (err) {
+    locked = Boolean(err && err.locked);
   }
-  state.statusError = true;
-  return { updated: null, bots: {} };
+  if (locked) showLock();
+  else hideLock();
+  try {
+    const data = await fetchStatus("../status.json");
+    state.statusError = false;
+    return data;
+  } catch {
+    state.statusError = true;
+    return { updated: null, bots: {} };
+  }
+}
+
+function showLock() {
+  const el = document.getElementById("lock");
+  if (el) el.hidden = false;
+}
+
+function hideLock() {
+  const el = document.getElementById("lock");
+  if (!el) return;
+  el.hidden = true;
+  const msg = document.getElementById("lock-msg");
+  if (msg) {
+    msg.hidden = true;
+    msg.textContent = "";
+  }
 }
 
 function applyStatus(data) {
@@ -1738,6 +1767,55 @@ function bindUi() {
   help.addEventListener("click", () => {
     helpPop.hidden = !helpPop.hidden;
     help.setAttribute("aria-expanded", String(!helpPop.hidden));
+  });
+  document.getElementById("lock-site").addEventListener("click", async () => {
+    let res = null;
+    try {
+      res = await fetch(new URL("/api/lock", window.location.origin), {
+        method: "POST",
+        credentials: "same-origin",
+        cache: "no-store",
+      });
+    } catch {
+      res = null;
+    }
+    helpPop.hidden = true;
+    help.setAttribute("aria-expanded", "false");
+    if (!res || !res.ok) {
+      toast("Lock is only on the private office.");
+      return;
+    }
+    applyStatus(await loadStatus());
+  });
+  document.getElementById("lock-form").addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const msg = document.getElementById("lock-msg");
+    const passcode = document.getElementById("passcode").value;
+    msg.hidden = false;
+    msg.textContent = "Checking…";
+    let res;
+    try {
+      res = await fetch(new URL("/api/unlock", window.location.origin), {
+        method: "POST",
+        credentials: "same-origin",
+        cache: "no-store",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ passcode }),
+      });
+    } catch {
+      msg.textContent = "Could not reach the lock.";
+      return;
+    }
+    if (res.status === 429) {
+      msg.textContent = "Too many tries. Wait 15 minutes.";
+      return;
+    }
+    if (!res.ok) {
+      msg.textContent = "Wrong passcode.";
+      return;
+    }
+    document.getElementById("passcode").value = "";
+    applyStatus(await loadStatus());
   });
 
   const needsBtn = document.getElementById("needs-btn");
