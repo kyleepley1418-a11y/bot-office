@@ -493,7 +493,9 @@ function addFacade() {
   scene.add(title);
 
   mottoMesh = makeSignMesh("Motto", "#2c2416", "#f4d36a", 2.2, 0.7);
-  mottoMesh.position.set(3.6, 1.55, 6.28);
+  // Far wall of the first room, right of the inner door, facing the front door.
+  // The wall face is z=6.09; x=2.25 keeps the whole sign in the doorway view.
+  mottoMesh.position.set(2.25, 1.55, 6.14);
   mottoMesh.userData.pick = { type: "motto" };
   scene.add(mottoMesh);
   pickables.push(mottoMesh);
