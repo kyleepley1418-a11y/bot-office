@@ -47,6 +47,43 @@ const JOKES = [
   "Why do bots make good teammates? They always share their context.",
 ];
 
+const ELON_JOKES = [
+  "Why did the rocket bring a pencil? It wanted to draw a better flight path.",
+  "What do you call a booster that sits down gently? A very polite landing.",
+  "Why was the countdown so popular? Everyone stayed for the big finish.",
+  "What did Mars say to the visitors? I saved you a red carpet.",
+  "Why did the Tesla tell such short jokes? It was saving a little energy.",
+  "What do you call a truck window that showed up cracked? An early preview.",
+  "Why did the astronaut pack a flashlight? The light switch was a long walk away.",
+  "What did the chopsticks say to the rocket? Hold still. We almost have you.",
+  "Why did the satellite start humming? It had excellent range.",
+  "Why did the tunnel machine get a trophy? It kept digging until the joke landed.",
+  "Why did the rover send a postcard? The view was too good to keep.",
+  "What do you call a launch that ends in confetti? A rapid unscheduled celebration.",
+  "Why did the heat shield stay calm? It had practiced for a warm day.",
+  "What did the Moon say to the lander? Wipe your feet, then stay awhile.",
+  "Why was the flight computer smiling? Every box on the list was checked.",
+  "What do you call a rocket that tells jokes? A launch padder.",
+  "Why did Elon bring a pencil to the pad? The flight path wanted a second draft.",
+  "What did the cargo say at liftoff? I will just enjoy the ride.",
+  "Why did the spacesuit bring extra pockets? It wanted a little more space.",
+  "What is a battery's favorite compliment? You have so much potential.",
+  "Why did Elon send a very short note from orbit? Some thoughts want a higher view.",
+  "What did the note on the fridge say? Wen Mars? The rocket is working on it.",
+  "Why do rockets make good guides? They follow a very bright idea.",
+  "What do you call a quiet engine test? A whisper with plans.",
+  "Why did the drone bring earplugs? The countdown band was very enthusiastic.",
+  "What did one fin say to the other? Same side. Same flight.",
+  "Why was the driveway excited? A stainless truck was coming to visit.",
+  "What did Elon say after the gentle landing? The chopsticks did the hard part.",
+  "Why is the map of Mars mostly blank? The roads are still a group project.",
+  "What did the booster tell the ship? You go on ahead. I will catch up.",
+  "Why did the printer stop at the yellow sign? It wanted no part of a rapid unscheduled disassembly.",
+  "What did the office dog say about the tiny rocket? Much flame. Very up. Wow.",
+];
+
+const EGG_STORE = "bot-office-eggs";
+
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const state = {
   lite: false,
@@ -112,6 +149,7 @@ let roof = null;
 const bots = [];
 const botByName = new Map();
 const eggs = [];
+const finds = [];
 const pickables = [];
 const nodes = {};
 const spotBusy = { coffee: null, couch: null };
@@ -145,6 +183,9 @@ let audioCtx = null;
 let mottoLock = false;
 let toastTimer = 0;
 let cardBot = null;
+let foundIds = new Set();
+let lastJokeIndex = -1;
+let celebrateTimer = 0;
 
 const flight = {
   active: false,
@@ -353,6 +394,7 @@ function build(roster) {
   buildStackLights(poles);
   buildChristmas(br);
   buildSnow();
+  buildFinds();
   buildEggs();
   buildBubbles();
 
@@ -931,7 +973,8 @@ function buildEggs() {
     const z = room.z + (Math.random() - 0.5) * (ROOM_D - 4);
     const clear = desks.every((d) => Math.hypot(d.x - x, d.z - z) > 1.7);
     const clearEgg = eggs.every((e) => Math.hypot(e.x - x, e.z - z) > 1.8);
-    if (!clear || !clearEgg) continue;
+    const clearFind = finds.every((e) => Math.hypot(e.x - x, e.z - z) > 1.6);
+    if (!clear || !clearEgg || !clearFind) continue;
     const kind = kinds[made];
     const group = makeEgg(kind);
     group.position.set(x, FLOOR_Y, z);
@@ -992,6 +1035,354 @@ function makeEgg(kind) {
   hit.position.y = 0.22;
   g.add(hit);
   return g;
+}
+
+function buildFinds() {
+  const school = rooms.find((room) => room.id === "school");
+  const money = rooms.find((room) => room.id === "money");
+  const fun = rooms.find((room) => room.id === "fun");
+  const br = rooms.find((room) => room.id === "break");
+  const auto = botByName.get("AutoBot");
+  const brain = botByName.get("BrainStorm Bot");
+  const plantX = fun.x + ROOM_W / 2 - 1.45;
+  const plantZ = fun.z + ROOM_D / 2 - 1.35;
+  const counterX = nodes.coffee.x;
+  const counterZ = nodes.coffee.z - 0.7;
+
+  addFind({
+    id: "starship",
+    kind: "starship",
+    line: "Tiny Starship, tiny hop. The chopsticks caught it.",
+    x: school.x - ROOM_W / 2 + 1.45,
+    y: 1.78,
+    z: school.z - ROOM_D / 2 + 0.46,
+    view: { x: 0, z: 1 },
+    viewDist: 1.9,
+    aimY: 2.05,
+    hit: 0.42,
+    hitY: 0.22,
+    build: buildStarship,
+  });
+  addFind({
+    id: "mars",
+    kind: "mars",
+    line: "Mars: 0 reviews, 5 stars. The note says Wen Mars?",
+    x: counterX + 0.46,
+    y: FLOOR_Y + 0.72,
+    z: counterZ + 0.02,
+    view: { x: 0.15, z: 1 },
+    viewDist: 1.25,
+    aimY: 1.05,
+    hit: 0.28,
+    hitY: 0.1,
+    build: buildMarsMug,
+  });
+  addFind({
+    id: "cybertruck",
+    kind: "cybertruck",
+    line: "A toy Cybertruck. The window came pre-cracked.",
+    x: auto.desk.x + 0.62,
+    y: FLOOR_Y,
+    z: auto.desk.z - 0.06,
+    rotY: Math.PI / 2,
+    view: { x: 1, z: -0.2 },
+    viewDist: 1.55,
+    aimY: 0.32,
+    hit: 0.28,
+    hitY: 0.16,
+    build: buildCybertruck,
+  });
+  addFind({
+    id: "doge",
+    kind: "doge",
+    line: "Much office. Very hidden. Wow.",
+    x: plantX + 0.36,
+    y: FLOOR_Y,
+    z: plantZ + 0.42,
+    view: { x: 0.2, z: -1 },
+    viewDist: 1.45,
+    aimY: 0.36,
+    hit: 0.3,
+    hitY: 0.18,
+    build: buildDoge,
+  });
+  addFind({
+    id: "flamethrower",
+    kind: "flamethrower",
+    line: "The box says Not a Flamethrower. It seems sincere.",
+    x: brain.desk.x - 0.42,
+    y: FLOOR_Y,
+    z: brain.desk.z - 0.02,
+    rotY: -Math.PI / 2,
+    view: { x: -1, z: 0.15 },
+    viewDist: 1.5,
+    aimY: 0.28,
+    hit: 0.3,
+    hitY: 0.16,
+    build: buildFlameBox,
+  });
+  addFind({
+    id: "sticker",
+    kind: "sticker",
+    line: "A sticker with two favorite numbers. The budget team has not commented.",
+    x: money.x - ROOM_W / 2 + 0.28,
+    y: 0.52,
+    z: money.z - 3.15,
+    rotY: Math.PI / 2,
+    view: { x: 1, z: 0 },
+    viewDist: 1.15,
+    aimY: 0.5,
+    hit: 0.26,
+    hitY: 0,
+    build: buildSticker,
+  });
+  addFind({
+    id: "rud",
+    kind: "rud",
+    line: "Rapid Unscheduled Disassembly. Please give the printer some room.",
+    x: -5.8,
+    y: FLOOR_Y,
+    z: 14.5,
+    rotY: Math.PI / 2,
+    view: { x: 1, z: -0.2 },
+    viewDist: 2.15,
+    aimY: 0.85,
+    hit: 0.55,
+    hitY: 0.45,
+    build: buildRud,
+  });
+  addFind({
+    id: "banana",
+    kind: "banana",
+    line: "A banana, taped to the wall. The break room calls it a show.",
+    x: br.x + ROOM_W / 2 - 0.36,
+    y: 1.46,
+    z: br.z + 4.55,
+    rotY: Math.PI / 2,
+    view: { x: -1, z: 0.2 },
+    viewDist: 1.55,
+    aimY: 1.5,
+    hit: 0.28,
+    hitY: 0,
+    build: buildBanana,
+  });
+
+  const known = new Set(finds.map((find) => find.id));
+  foundIds = new Set([...loadFoundIds()].filter((id) => known.has(id)));
+  updateEggCount();
+}
+
+function addFind(spec) {
+  const group = new THREE.Group();
+  group.position.set(spec.x, spec.y, spec.z);
+  if (spec.rotY) group.rotation.y = spec.rotY;
+  const parts = spec.build(group) || {};
+  const hit = new THREE.Mesh(
+    new THREE.SphereGeometry(spec.hit || 0.3, 8, 6),
+    new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })
+  );
+  hit.position.y = spec.hitY != null ? spec.hitY : 0.16;
+  group.add(hit);
+  tagPick(group, { type: "find", id: spec.id });
+  scene.add(group);
+  pickables.push(group);
+  finds.push({
+    id: spec.id,
+    kind: spec.kind,
+    line: spec.line,
+    group,
+    x: spec.x,
+    z: spec.z,
+    parts,
+    hop: 0,
+    hopT: 0,
+    view: spec.view,
+    viewDist: spec.viewDist,
+    aimY: spec.aimY,
+  });
+}
+
+function flatMesh(geo, color, x, y, z) {
+  const mesh = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color }));
+  mesh.position.set(x, y, z);
+  return mesh;
+}
+
+function buildStarship(group) {
+  const wood = 0xc4a574;
+  const steel = 0xd5d8dc;
+  const dark = 0x2c333a;
+  const white = 0xf7f4ef;
+  const shelf = flatMesh(new THREE.BoxGeometry(0.86, 0.05, 0.3), wood, 0, 0, 0);
+  const bracketL = flatMesh(new THREE.BoxGeometry(0.06, 0.14, 0.18), wood, -0.3, -0.08, 0.02);
+  const bracketR = flatMesh(new THREE.BoxGeometry(0.06, 0.14, 0.18), wood, 0.3, -0.08, 0.02);
+  group.add(shelf, bracketL, bracketR);
+
+  const rocket = new THREE.Group();
+  rocket.position.y = 0.2;
+  const body = flatMesh(new THREE.CylinderGeometry(0.07, 0.08, 0.34, 8), steel, 0, 0.17, 0);
+  const nose = flatMesh(new THREE.ConeGeometry(0.07, 0.14, 8), white, 0, 0.41, 0);
+  const band = flatMesh(new THREE.CylinderGeometry(0.086, 0.086, 0.035, 8), dark, 0, 0.08, 0);
+  const flame = flatMesh(new THREE.ConeGeometry(0.045, 0.14, 6), 0xe67e22, 0, -0.08, 0);
+  flame.rotation.x = Math.PI;
+  flame.visible = false;
+  rocket.add(body, nose, band, flame);
+  const finGeo = new THREE.BoxGeometry(0.025, 0.1, 0.09);
+  for (let i = 0; i < 4; i += 1) {
+    const fin = flatMesh(finGeo, dark, 0, 0.02, 0);
+    const angle = (i / 4) * Math.PI * 2;
+    fin.position.set(Math.cos(angle) * 0.09, 0.02, Math.sin(angle) * 0.09);
+    rocket.add(fin);
+  }
+
+  const armL = chopstick(-0.24);
+  const armR = chopstick(0.24);
+  group.add(rocket, armL, armR);
+  return { rocket, rocketBase: 0.2, armL, armR, flame };
+}
+
+function chopstick(x) {
+  const arm = new THREE.Group();
+  arm.position.set(x, 0, 0);
+  const post = flatMesh(new THREE.BoxGeometry(0.045, 0.52, 0.045), 0x2c333a, 0, 0.26, 0);
+  const claw = flatMesh(new THREE.BoxGeometry(0.1, 0.04, 0.07), 0xd5d8dc, x < 0 ? 0.04 : -0.04, 0.5, 0);
+  arm.add(post, claw);
+  return arm;
+}
+
+function buildMarsMug(group) {
+  const globe = flatMesh(new THREE.SphereGeometry(0.09, 12, 10), 0xc0392b, 0, 0.13, 0);
+  const spot = flatMesh(new THREE.SphereGeometry(0.028, 7, 6), 0x7b241c, 0.055, 0.16, 0.05);
+  const saucer = flatMesh(new THREE.CylinderGeometry(0.11, 0.09, 0.028, 12), 0xf4f1ea, 0, 0.02, 0);
+  const note = new THREE.Mesh(
+    new THREE.PlaneGeometry(0.2, 0.12),
+    new THREE.MeshBasicMaterial({ map: paintNote(), side: THREE.DoubleSide })
+  );
+  note.position.set(-0.2, 0.1, 0.05);
+  note.rotation.x = -0.55;
+  group.add(globe, spot, saucer, note);
+}
+
+function buildCybertruck(group) {
+  const steel = 0xc5c9ce;
+  const body = flatMesh(new THREE.BoxGeometry(0.5, 0.1, 0.2), steel, 0, 0.1, 0);
+  const cabin = flatMesh(new THREE.BoxGeometry(0.28, 0.1, 0.18), steel, -0.02, 0.18, 0);
+  cabin.rotation.z = 0.22;
+  const glass = flatMesh(new THREE.BoxGeometry(0.2, 0.08, 0.17), 0x1c1f24, 0.01, 0.2, 0);
+  const crackA = flatMesh(new THREE.BoxGeometry(0.12, 0.016, 0.018), 0xf7f4ef, 0.04, 0.22, 0.09);
+  crackA.rotation.z = 0.6;
+  const crackB = flatMesh(new THREE.BoxGeometry(0.08, 0.014, 0.016), 0xf7f4ef, 0.08, 0.19, 0.09);
+  crackB.rotation.z = -0.85;
+  group.add(body, cabin, glass, crackA, crackB);
+  const wheelGeo = new THREE.CylinderGeometry(0.048, 0.048, 0.04, 8);
+  for (const [x, z] of [[-0.15, 0.1], [-0.15, -0.1], [0.15, 0.1], [0.15, -0.1]]) {
+    const wheel = flatMesh(wheelGeo, 0x1c1f24, x, 0.048, z);
+    wheel.rotation.x = Math.PI / 2;
+    group.add(wheel);
+  }
+}
+
+function buildDoge(group) {
+  const fur = 0xe6b15a;
+  const body = flatMesh(new THREE.SphereGeometry(0.13, 10, 8), fur, 0, 0.15, 0);
+  body.scale.set(1.05, 0.78, 0.9);
+  const head = flatMesh(new THREE.SphereGeometry(0.1, 10, 8), fur, 0, 0.3, 0.05);
+  const snout = flatMesh(new THREE.SphereGeometry(0.055, 8, 6), 0xfff6e4, 0, 0.27, 0.12);
+  const nose = flatMesh(new THREE.SphereGeometry(0.022, 6, 5), 0x2c2416, 0, 0.28, 0.17);
+  const earL = flatMesh(new THREE.ConeGeometry(0.048, 0.13, 6), fur, -0.06, 0.42, 0.02);
+  earL.rotation.z = 0.45;
+  const earR = flatMesh(new THREE.ConeGeometry(0.048, 0.13, 6), fur, 0.06, 0.42, 0.02);
+  earR.rotation.z = -0.45;
+  const eyeL = flatMesh(new THREE.SphereGeometry(0.02, 6, 5), 0x2c2416, -0.038, 0.32, 0.13);
+  const eyeR = flatMesh(new THREE.SphereGeometry(0.02, 6, 5), 0x2c2416, 0.038, 0.32, 0.13);
+  const paw = new THREE.SphereGeometry(0.032, 6, 5);
+  group.add(
+    body, head, snout, nose, earL, earR, eyeL, eyeR,
+    flatMesh(paw, fur, -0.06, 0.04, 0.08),
+    flatMesh(paw, fur, 0.06, 0.04, 0.08)
+  );
+}
+
+function buildFlameBox(group) {
+  const box = flatMesh(new THREE.BoxGeometry(0.36, 0.28, 0.3), 0xc4a06a, 0, 0.14, 0);
+  const tape = flatMesh(new THREE.BoxGeometry(0.07, 0.29, 0.302), 0xe6d3a1, 0, 0.14, 0);
+  const label = new THREE.Mesh(
+    new THREE.PlaneGeometry(0.3, 0.2),
+    new THREE.MeshBasicMaterial({ map: paintBoxLabel(), side: THREE.DoubleSide })
+  );
+  label.position.set(0, 0.15, 0.16);
+  group.add(box, tape, label);
+}
+
+function buildSticker(group) {
+  const sticker = new THREE.Mesh(
+    new THREE.PlaneGeometry(0.36, 0.3),
+    new THREE.MeshBasicMaterial({ map: paintSticker(), transparent: true, depthWrite: false, side: THREE.DoubleSide })
+  );
+  group.add(sticker);
+}
+
+function buildRud(group) {
+  const body = flatMesh(new THREE.BoxGeometry(0.48, 0.28, 0.36), 0x5d6d7e, 0, 0.2, 0);
+  const top = flatMesh(new THREE.BoxGeometry(0.42, 0.06, 0.3), 0x34495e, 0, 0.36, 0);
+  const paper = flatMesh(new THREE.BoxGeometry(0.28, 0.015, 0.18), 0xfffaf3, 0, 0.4, 0.14);
+  const slot = flatMesh(new THREE.BoxGeometry(0.3, 0.045, 0.02), 0x1c2430, 0, 0.22, 0.185);
+  const lamp = flatMesh(new THREE.SphereGeometry(0.025, 6, 5), 0x3dde6d, 0.16, 0.3, 0.16);
+  const post = flatMesh(new THREE.CylinderGeometry(0.02, 0.02, 0.62, 6), 0x2c2416, -0.58, 0.46, 0);
+  const sign = new THREE.Mesh(
+    new THREE.PlaneGeometry(0.78, 0.5),
+    new THREE.MeshBasicMaterial({ map: paintWarning(), side: THREE.DoubleSide })
+  );
+  sign.position.set(-0.58, 0.92, 0);
+  group.add(body, top, paper, slot, lamp, post, sign);
+}
+
+function buildBanana(group) {
+  const curve = new THREE.Mesh(
+    new THREE.TorusGeometry(0.18, 0.048, 8, 18, Math.PI * 0.78),
+    new THREE.MeshBasicMaterial({ color: 0xf4d03f })
+  );
+  const arc = Math.PI * 0.78;
+  const tip = flatMesh(new THREE.SphereGeometry(0.04, 8, 6), 0x6b4423, Math.cos(arc) * 0.18, Math.sin(arc) * 0.18, 0);
+  const mid = arc / 2;
+  const tape = flatMesh(new THREE.BoxGeometry(0.3, 0.055, 0.012), 0xd5d8dc, Math.cos(mid) * 0.16, Math.sin(mid) * 0.16, 0.06);
+  tape.rotation.z = 1.05;
+  curve.add(tip, tape);
+  curve.rotation.z = -1.05;
+  group.add(curve);
+}
+
+function loadFoundIds() {
+  const raw = storageGet(EGG_STORE);
+  if (!raw) return new Set();
+  try {
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return new Set();
+    return new Set(parsed.filter((id) => typeof id === "string"));
+  } catch {
+    return new Set();
+  }
+}
+
+function saveFoundIds() {
+  storageSet(EGG_STORE, JSON.stringify([...foundIds]));
+}
+
+function updateEggCount() {
+  const total = finds.length || 8;
+  const label = `Easter eggs found: ${foundIds.size}/${total}`;
+  const el = document.getElementById("egg-count");
+  if (el) el.textContent = label;
+  document.documentElement.dataset.eggs = `${foundIds.size}/${total}`;
+}
+
+function rememberFind(id) {
+  const fresh = !foundIds.has(id);
+  if (!fresh) return { fresh: false, complete: false };
+  foundIds.add(id);
+  saveFoundIds();
+  updateEggCount();
+  return { fresh: true, complete: foundIds.size === finds.length };
 }
 
 function buildBubbles() {
@@ -1238,6 +1629,7 @@ function tick(now) {
     driftSnow(dt, time);
   }
   for (const egg of eggs) updateEgg(egg, dt, time);
+  for (const find of finds) updateFind(find, dt);
 
   for (const bot of bots) bot.screen.lookAt(camera.position);
   renderer.render(scene, camera);
@@ -1462,6 +1854,40 @@ function updateEgg(egg, dt, time) {
   if (!egg.group.visible) return;
   egg.group.rotation.y += dt * 0.7;
   egg.group.position.y = egg.baseY + Math.sin(time * 2 + egg.id) * (reduceMotion ? 0 : 0.04);
+}
+
+function updateFind(find, dt) {
+  if (find.kind !== "starship" || find.hop <= 0 || !find.parts.rocket) return;
+  find.hopT += dt;
+  const t = find.hopT;
+  const rise = reduceMotion ? 0.1 : 0.32;
+  const parts = find.parts;
+  let y = 0;
+  let swing = 0;
+  let flame = false;
+  if (t < 0.42) {
+    y = Math.sin((t / 0.42) * Math.PI * 0.5) * rise;
+    flame = true;
+  } else if (t < 0.88) {
+    const u = (t - 0.42) / 0.46;
+    y = rise * (1 - u);
+    swing = Math.sin(u * Math.PI) * (reduceMotion ? 0.08 : 0.24);
+  } else if (t < 1.15) {
+    y = 0;
+  } else {
+    find.hop = 0;
+    find.hopT = 0;
+  }
+  parts.rocket.position.y = parts.rocketBase + y;
+  parts.armL.rotation.z = -swing;
+  parts.armR.rotation.z = swing;
+  parts.flame.visible = flame;
+  if (find.hop <= 0) {
+    parts.rocket.position.y = parts.rocketBase;
+    parts.armL.rotation.z = 0;
+    parts.armR.rotation.z = 0;
+    parts.flame.visible = false;
+  }
 }
 
 function maybeSky(now, force) {
@@ -1820,6 +2246,8 @@ function bindUi() {
   });
 
   document.getElementById("card-close").addEventListener("click", closeCard);
+  document.getElementById("joke-tell").addEventListener("click", showElonJoke);
+  document.getElementById("joke-another").addEventListener("click", showElonJoke);
   document.addEventListener("keydown", (event) => {
     if (event.key === "Escape") {
       closeCard();
@@ -1870,6 +2298,7 @@ function bindUi() {
     }
     if (hit.type === "bot") openCard(hit.name);
     else if (hit.type === "egg") activateEgg(hit.id);
+    else if (hit.type === "find") activateFind(hit.id);
     else if (hit.type === "motto") triggerMotto();
   });
 
@@ -2054,12 +2483,15 @@ function fillCard(name) {
   const img = document.getElementById("card-avatar");
   img.src = `avatars/${encodeURIComponent(bot.name)}.png`;
   img.alt = `${bot.name} avatar`;
+  syncJokePanel(name);
 }
 
 function closeCard() {
   cardBot = null;
   document.getElementById("card").hidden = true;
   document.body.classList.remove("card-open");
+  clearJokeLine();
+  if (!mottoLock) stopSpeech();
 }
 
 function pick(clientX, clientY) {
@@ -2100,6 +2532,100 @@ function activateEgg(id) {
     egg.pop = 0.45;
     egg.spent = true;
     toast("Pop. The balloon did its best.");
+  }
+}
+
+function activateFind(id) {
+  const find = finds.find((item) => item.id === id);
+  if (!find) return;
+  if (find.kind === "starship") {
+    find.hop = 1;
+    find.hopT = 0;
+  }
+  const result = rememberFind(id);
+  if (result.complete) {
+    celebrateFind(find);
+    return;
+  }
+  toast(`${find.line} Easter eggs found: ${foundIds.size}/${finds.length}`);
+}
+
+function celebrateFind(find) {
+  burst(find.group.position, 0xf4d36a);
+  playCheer();
+  const toastEl = document.getElementById("toast");
+  if (toastEl) toastEl.hidden = true;
+  clearTimeout(toastTimer);
+  const banner = document.getElementById("egg-banner");
+  const text = document.getElementById("egg-banner-text");
+  if (text) text.textContent = `${find.line} You found every Easter egg. Nice flying.`;
+  if (banner) banner.hidden = false;
+  speakLine("You found every Easter egg. Nice flying.");
+  clearTimeout(celebrateTimer);
+  celebrateTimer = setTimeout(() => {
+    if (banner) banner.hidden = true;
+  }, 5600);
+}
+
+function showElonJoke() {
+  const line = document.getElementById("joke-line");
+  if (!line) return;
+  const text = pickElonJoke();
+  line.textContent = text;
+  line.hidden = false;
+  const another = document.getElementById("joke-another");
+  if (another) another.hidden = false;
+  speakLine(text);
+}
+
+function pickElonJoke() {
+  const total = ELON_JOKES.length;
+  let index = Math.floor(Math.random() * total);
+  if (total > 1 && index === lastJokeIndex) index = (index + 1) % total;
+  lastJokeIndex = index;
+  return ELON_JOKES[index];
+}
+
+function syncJokePanel(name) {
+  const panel = document.getElementById("card-jokes");
+  if (!panel) return;
+  const on = name === "Joke Vault";
+  panel.hidden = !on;
+  if (!on) {
+    clearJokeLine();
+    if (!mottoLock) stopSpeech();
+  }
+}
+
+function clearJokeLine() {
+  const line = document.getElementById("joke-line");
+  if (line) {
+    line.textContent = "";
+    line.hidden = true;
+  }
+  const another = document.getElementById("joke-another");
+  if (another) another.hidden = true;
+}
+
+function speakLine(text) {
+  if (mottoLock) return;
+  const synth = window.speechSynthesis;
+  if (!synth || typeof SpeechSynthesisUtterance !== "function") return;
+  try {
+    const utter = new SpeechSynthesisUtterance(text);
+    utter.rate = 0.96;
+    synth.cancel();
+    synth.speak(utter);
+  } catch {
+    /* speech is optional */
+  }
+}
+
+function stopSpeech() {
+  try {
+    if (window.speechSynthesis) window.speechSynthesis.cancel();
+  } catch {
+    /* ignore */
   }
 }
 
@@ -2251,6 +2777,40 @@ function registerSW() {
   );
 }
 
+function frameFind(id) {
+  const find = finds.find((item) => item.id === id);
+  if (!find) return null;
+  const pos = new THREE.Vector3();
+  find.group.getWorldPosition(pos);
+  const view = find.view || { x: 0, z: 1 };
+  const len = Math.hypot(view.x, view.z) || 1;
+  const ux = view.x / len;
+  const uz = view.z / len;
+  const dist0 = find.viewDist || 2.2;
+  let sx = pos.x + ux * dist0;
+  let sz = pos.z + uz * dist0;
+  for (const extra of [0, 0.6, 1.2, 1.8]) {
+    const tx = pos.x + ux * (dist0 + extra);
+    const tz = pos.z + uz * (dist0 + extra);
+    if (!blocked(tx, tz)) {
+      sx = tx;
+      sz = tz;
+      break;
+    }
+  }
+  player.x = sx;
+  player.z = sz;
+  player.yaw = Math.atan2(-(pos.x - sx), -(pos.z - sz));
+  const horiz = Math.hypot(pos.x - sx, pos.z - sz) || 1;
+  const aimY = find.aimY != null ? find.aimY : pos.y;
+  player.pitch = THREE.MathUtils.clamp(Math.atan2(aimY - 1.5, horiz), -1.05, 1.05);
+  if (!state.walking) {
+    state.walking = true;
+    applyViewMode();
+  } else placeWalkCamera();
+  return projectObject(find.group);
+}
+
 function exposeDebug() {
   window.__botOffice = {
     ready: true,
@@ -2267,6 +2827,40 @@ function exposeDebug() {
       room: b.roomId,
     })),
     eggs: () => eggs.map((e) => ({ id: e.id, kind: e.kind, ...projectObject(e.group) })),
+    finds: () => finds.map((find) => ({
+      id: find.id,
+      kind: find.kind,
+      found: foundIds.has(find.id),
+      ...projectObject(find.group),
+    })),
+    frameFind: (id) => frameFind(id),
+    approach: (name) => {
+      const bot = botByName.get(name);
+      if (!bot) return null;
+      if (!state.walking) {
+        state.walking = true;
+        applyViewMode();
+      }
+      standNear(bot);
+      const horiz = Math.hypot(bot.rig.position.x - player.x, bot.rig.position.z - player.z) || 1;
+      player.pitch = THREE.MathUtils.clamp(Math.atan2(1.15 - 1.5, horiz), -1.05, 1.05);
+      placeWalkCamera();
+      const point = new THREE.Vector3();
+      bot.screen.getWorldPosition(point);
+      return projectObjectAt(point);
+    },
+    jokeCount: () => ELON_JOKES.length,
+    frameMotto: () => {
+      player.x = 0.6;
+      player.z = 8.5;
+      player.yaw = Math.atan2(-(2.25 - player.x), -(6.14 - player.z));
+      player.pitch = 0.05;
+      if (!state.walking) {
+        state.walking = true;
+        applyViewMode();
+      } else placeWalkCamera();
+      return projectObject(mottoMesh);
+    },
     projectMotto: () => projectObject(mottoMesh),
     projectBot: (name) => projectObject(botByName.get(name).rig),
     player: () => ({ x: player.x, z: player.z, yaw: player.yaw, pitch: player.pitch }),
@@ -2281,6 +2875,10 @@ function projectObject(obj) {
   const v = new THREE.Vector3();
   obj.updateWorldMatrix(true, false);
   obj.getWorldPosition(v);
+  return projectObjectAt(v);
+}
+
+function projectObjectAt(v) {
   camera.updateMatrixWorld();
   v.project(camera);
   const rect = canvas.getBoundingClientRect();
@@ -2504,6 +3102,94 @@ function makeSignTexture(text, bg, fg) {
   } while (size > 36);
   g.fillText(text, 512, 128);
   const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+function paintNote() {
+  const canvas = document.createElement("canvas");
+  canvas.width = 512;
+  canvas.height = 280;
+  const g = canvas.getContext("2d");
+  g.fillStyle = "#fff4b0";
+  g.fillRect(0, 0, 512, 280);
+  g.fillStyle = "#2c2416";
+  g.textAlign = "center";
+  g.textBaseline = "middle";
+  g.font = "700 84px sans-serif";
+  g.fillText("Wen Mars?", 256, 140);
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+function paintBoxLabel() {
+  const canvas = document.createElement("canvas");
+  canvas.width = 512;
+  canvas.height = 320;
+  const g = canvas.getContext("2d");
+  g.fillStyle = "#f7f1e4";
+  g.fillRect(0, 0, 512, 320);
+  g.fillStyle = "#2c2416";
+  g.textAlign = "center";
+  g.textBaseline = "middle";
+  g.font = "800 72px sans-serif";
+  g.fillText("NOT A", 256, 118);
+  g.font = "800 48px sans-serif";
+  g.fillText("FLAMETHROWER", 256, 200);
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+function paintSticker() {
+  const canvas = document.createElement("canvas");
+  canvas.width = 512;
+  canvas.height = 420;
+  const g = canvas.getContext("2d");
+  g.clearRect(0, 0, 512, 420);
+  g.fillStyle = "#ffe27a";
+  roundRect(g, 12, 12, 488, 396, 56);
+  g.fill();
+  g.strokeStyle = "#2c2416";
+  g.lineWidth = 14;
+  roundRect(g, 28, 28, 456, 364, 44);
+  g.stroke();
+  g.fillStyle = "#2c2416";
+  g.textAlign = "center";
+  g.textBaseline = "middle";
+  g.font = "800 148px sans-serif";
+  g.fillText("420", 256, 168);
+  g.font = "800 128px sans-serif";
+  g.fillText("69", 256, 308);
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+function paintWarning() {
+  const canvas = document.createElement("canvas");
+  canvas.width = 1024;
+  canvas.height = 640;
+  const g = canvas.getContext("2d");
+  g.fillStyle = "#1a1408";
+  g.fillRect(0, 0, 1024, 640);
+  g.fillStyle = "#f1c40f";
+  g.fillRect(36, 36, 952, 568);
+  g.fillStyle = "#1a1408";
+  g.fillRect(36, 36, 952, 128);
+  g.fillStyle = "#f1c40f";
+  g.textAlign = "center";
+  g.textBaseline = "middle";
+  g.font = "800 72px sans-serif";
+  g.fillText("WARNING", 512, 100);
+  g.fillStyle = "#1a1408";
+  g.font = "800 70px sans-serif";
+  g.fillText("RAPID UNSCHEDULED", 512, 292);
+  g.fillText("DISASSEMBLY", 512, 392);
+  g.font = "700 40px sans-serif";
+  g.fillText("Stand back from the printer", 512, 510);
+  const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
   return tex;
 }

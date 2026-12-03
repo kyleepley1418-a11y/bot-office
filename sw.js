@@ -2,7 +2,7 @@
    The app shell is cached so the office can open offline.
    status.json is always requested from the network and is never stored. */
 
-const CACHE = "bot-office-shell-v4";
+const CACHE = "bot-office-shell-v5";
 
 const SHELL = [
   "./index.html",

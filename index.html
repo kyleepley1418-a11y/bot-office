@@ -51,6 +51,8 @@
     Left stick moves and right stick looks. Push farther to go faster. WASD or the arrow keys also move, Q and E turn, and dragging looks around.
     Overview switches back to the map. Green means working, yellow means idle, red means they need you, and gray means paused.
     Walk up to a bot and tap them. The Motto sign is on the far wall of the first room, to the right of the doorway.
+    Joke Vault can tell an Elon joke. Little finds are hidden around the rooms.
+    <p id="egg-count" aria-live="polite">Easter eggs found: 0/8</p>
     <p><button id="lock-site" type="button">Lock</button></p>
   </div>
 
@@ -69,6 +71,13 @@
       <p id="card-role"></p>
       <p class="note" id="card-note"></p>
       <p class="question" id="card-question" hidden></p>
+      <div id="card-jokes" hidden>
+        <p id="joke-line" class="note" hidden aria-live="polite"></p>
+        <div class="joke-actions">
+          <button id="joke-tell" type="button">Tell me an Elon joke</button>
+          <button id="joke-another" type="button" hidden>Another one</button>
+        </div>
+      </div>
       <a id="card-reply" href="grokbot://app/v1/agent">Reply in Grok Bot</a>
     </div>
     <button id="card-close" type="button" aria-label="Close">×</button>
@@ -76,6 +85,10 @@
 
   <div id="motto-banner" hidden role="status">
     <strong>Bot teams are the future, we are the future</strong>
+  </div>
+  <div id="egg-banner" hidden role="status">
+    <strong>All eight Easter eggs</strong>
+    <span id="egg-banner-text"></span>
   </div>
   <div id="toast" hidden role="status"></div>
 

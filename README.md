@@ -23,8 +23,10 @@ The page asks for `/api/status` first. A plain static server answers 404, and th
 - You collide with walls and desks. Doors are the gaps between rooms, and the front door opens onto the sidewalk and parking lot.
 - **Overview** switches to the map camera. **Walk** comes back. **Reset view** returns to the front door, or reframes the map.
 - Walk up to a bot and tap them. The card shows the name, status, note, and, when they need Kyle, their question as plain text. **Reply in Grok Bot** opens `grokbot://app/v1/agent?id=...`.
+- **Joke Vault** adds **Tell me an Elon joke** on that card, then **Another one**. The jokes are part of the page. The same joke is never told twice in a row.
 - **Needs you** lists those bots and walks you over to them.
 - The **Motto** sign is on the far wall of the first room, to the right of the doorway ahead, facing the front door.
+- Eight hidden finds are tucked around the rooms: a shelf, under desks, behind a plant, the coffee counter, a printer, and the wall by the Christmas tree. Tap one for a short line. Help shows `Easter eggs found: 3/8`, saved in this browser. Finding all eight plays a small celebration.
 - **Refresh** reloads status. Coming back to the tab does too.
 
 ## Status
