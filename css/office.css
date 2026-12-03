@@ -179,7 +179,7 @@ button:focus-visible, select:focus-visible, a:focus-visible {
   padding: 0 12px;
 }
 
-#help-pop, #needs-panel, #card, #motto-banner, #toast, #fatal {
+#help-pop, #needs-panel, #card, #motto-banner, #egg-banner, #toast, #fatal {
   position: fixed;
   z-index: 5;
   background: var(--paper);
@@ -188,13 +188,21 @@ button:focus-visible, select:focus-visible, a:focus-visible {
 }
 
 #help-pop {
+  z-index: 6;
   right: 12px;
   bottom: calc(64px + env(safe-area-inset-bottom));
   width: min(280px, calc(100% - 24px));
+  max-height: min(52vh, 420px);
+  overflow: auto;
   border-radius: 16px;
   padding: 12px 14px;
   font-size: 0.9rem;
   line-height: 1.4;
+}
+
+#egg-count {
+  margin: 10px 0 4px;
+  font-weight: 700;
 }
 
 #needs-panel {
@@ -238,11 +246,14 @@ button:focus-visible, select:focus-visible, a:focus-visible {
   bottom: calc(12px + env(safe-area-inset-bottom));
   transform: translateX(-50%);
   width: min(420px, calc(100% - 20px));
+  max-height: min(68vh, 520px);
+  overflow: auto;
   border-radius: 22px;
   padding: 14px;
   display: grid;
   grid-template-columns: 76px 1fr;
   gap: 12px;
+  background: #fff8f0;
 }
 
 body.card-open #sticks { display: none; }
@@ -331,6 +342,31 @@ body.card-open #sticks { display: none; }
 }
 
 #card-reply[hidden] { display: none; }
+
+#card-jokes {
+  display: grid;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+#card-jokes[hidden] { display: none; }
+
+.joke-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.joke-actions button {
+  background: #7d3c98;
+  color: #fffaf3;
+  font-weight: 700;
+}
+
+#joke-line { margin: 0; }
+
+#joke-line[hidden],
+#joke-another[hidden] { display: none; }
 
 #sticks {
   position: fixed;
@@ -442,7 +478,7 @@ body.card-open #sticks { display: none; }
   font-size: 1.3rem;
 }
 
-#motto-banner, #toast {
+#motto-banner, #egg-banner, #toast {
   left: 50%;
   top: calc(118px + env(safe-area-inset-top));
   transform: translateX(-50%);
@@ -452,8 +488,9 @@ body.card-open #sticks { display: none; }
   text-align: center;
 }
 
-#motto-banner strong { display: block; font-size: 1.05rem; }
-#motto-banner span, #toast { font-size: 0.95rem; }
+#motto-banner strong, #egg-banner strong { display: block; font-size: 1.05rem; }
+#motto-banner span, #egg-banner span, #toast { font-size: 0.95rem; }
+#egg-banner span { display: block; margin-top: 4px; }
 
 #loader, #fatal {
   position: fixed;
